@@ -1,0 +1,871 @@
+<title>Breakout Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#E4E7EC;
+  --panel:#FAFBFC;
+  --panel-2:#F0F2F5;
+  --ink:#14171C;
+  --ink-2:#3D444E;
+  --muted:#6B7480;
+  --rule:#C9CED6;
+  --rule-soft:#DDE1E7;
+  --up:#0B8E9B;
+  --up-soft:#0b8e9b26;
+  --down:#B81B55;
+  --down-soft:#b81b5522;
+  --flat:#8C949F;
+  --focus:#0B8E9B;
+  --shadow:0 1px 2px #14171c14, 0 8px 24px -18px #14171c55;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1014;
+    --panel:#161A20;
+    --panel-2:#1D222A;
+    --ink:#E9ECF1;
+    --ink-2:#B8BFC9;
+    --muted:#8E97A3;
+    --rule:#2A313A;
+    --rule-soft:#222831;
+    --up:#3FD3E0;
+    --up-soft:#3fd3e024;
+    --down:#FF5D8F;
+    --down-soft:#ff5d8f22;
+    --flat:#6D7683;
+    --focus:#3FD3E0;
+    --shadow:0 1px 2px #00000055, 0 10px 30px -20px #000000cc;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D1014;
+  --panel:#161A20;
+  --panel-2:#1D222A;
+  --ink:#E9ECF1;
+  --ink-2:#B8BFC9;
+  --muted:#8E97A3;
+  --rule:#2A313A;
+  --rule-soft:#222831;
+  --up:#3FD3E0;
+  --up-soft:#3fd3e024;
+  --down:#FF5D8F;
+  --down-soft:#ff5d8f22;
+  --flat:#6D7683;
+  --focus:#3FD3E0;
+  --shadow:0 1px 2px #00000055, 0 10px 30px -20px #000000cc;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 22px 80px}
+h1,h2,h3{font-family:"Archivo",Impact,"Arial Narrow",sans-serif;margin:0;text-wrap:balance}
+h1{
+  font-variation-settings:"wdth" 118,"wght" 800;
+  font-size:clamp(34px,5.4vw,62px);
+  line-height:.94;
+  letter-spacing:-.015em;
+  text-transform:uppercase;
+}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- masthead ---------- */
+header.masthead{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:end;
+  padding-bottom:16px;border-bottom:2px solid var(--ink);
+}
+header.masthead .lede{max-width:62ch;color:var(--ink-2);margin-top:10px;font-size:15px}
+.defbox{
+  margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;
+  border-left:3px solid var(--up);padding:2px 0 2px 12px;max-width:78ch;
+}
+.defbox label{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.defbox input{
+  flex:1 1 320px;min-width:0;background:transparent;border:0;border-bottom:1px dashed var(--rule);
+  color:var(--ink);font:inherit;font-size:14px;padding:2px 0;
+}
+.defbox input:focus{outline:none;border-bottom-color:var(--focus);box-shadow:0 1px 0 var(--focus)}
+.theme-btn{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--panel);color:var(--ink-2);border:1px solid var(--rule);border-radius:2px;padding:7px 11px;cursor:pointer;
+}
+.theme-btn:hover{border-color:var(--ink-2)}
+
+/* ---------- layout ---------- */
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;margin-top:26px}
+@media(min-width:1080px){
+  .cols{grid-template-columns:minmax(0,1fr) 372px;align-items:start;gap:32px}
+  .master{position:sticky;top:18px}
+}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--rule);box-shadow:var(--shadow)}
+.panel-hd{
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:12px 16px;border-bottom:1px solid var(--rule-soft);
+}
+.panel-hd h2{font-variation-settings:"wdth" 108,"wght" 700;font-size:15px;letter-spacing:.02em;text-transform:uppercase}
+.panel-hd .sub{font-size:12px;color:var(--muted)}
+
+/* ---------- reference class ---------- */
+.prior{margin-bottom:26px}
+.prior-body{padding:16px;display:grid;gap:16px}
+.class-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  background:var(--panel-2);border:1px solid var(--rule);color:var(--ink-2);
+  padding:8px 12px;cursor:pointer;text-align:left;border-radius:2px;font:inherit;font-size:13px;
+  display:grid;gap:2px;line-height:1.25;
+}
+.chip b{font-weight:600;color:var(--ink)}
+.chip span{font-size:11px;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+.chip[aria-pressed="true"]{border-color:var(--up);background:var(--up-soft);box-shadow:inset 0 0 0 1px var(--up)}
+.chip:hover{border-color:var(--ink-2)}
+.sliderrow{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;gap:14px;align-items:center}
+.sliderrow > label{font-size:13px;color:var(--ink-2)}
+.big-rate{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--muted);max-width:70ch}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;background:transparent;width:100%;height:22px;margin:0;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--rule);border-radius:0}
+input[type=range]::-moz-range-track{height:3px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:12px;height:20px;background:var(--ink);border:0;border-radius:1px;margin-top:-8.5px;
+}
+input[type=range]::-moz-range-thumb{width:12px;height:20px;background:var(--ink);border:0;border-radius:1px}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--up-soft),0 0 0 1px var(--focus)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--up-soft),0 0 0 1px var(--focus)}
+
+/* ---------- factor groups ---------- */
+.bus{margin-bottom:22px}
+.bus-hd{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:11px 16px;border-bottom:1px solid var(--rule-soft);background:var(--panel-2);
+}
+.bus-hd h3{font-variation-settings:"wdth" 112,"wght" 700;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+.bus-hd .sub{font-size:12px;color:var(--muted)}
+.bus-hd .busdb{font-family:"IBM Plex Mono",monospace;font-size:12px;font-variant-numeric:tabular-nums}
+
+.strip{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:6px 14px;align-items:center;
+  padding:11px 16px;border-bottom:1px solid var(--rule-soft);
+}
+.strip:last-child{border-bottom:0}
+.strip.on{background:var(--up-soft)}
+.strip.off{background:var(--down-soft)}
+.strip .name{font-size:14px;font-weight:500;line-height:1.3}
+.strip .note{font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
+.strip .controls{display:flex;align-items:center;gap:14px;justify-self:end;flex-wrap:wrap;justify-content:flex-end}
+
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:2px;overflow:hidden;background:var(--panel)}
+.seg button{
+  font:inherit;font-size:12px;font-family:"IBM Plex Mono",monospace;letter-spacing:.06em;
+  background:transparent;color:var(--muted);border:0;padding:5px 10px;cursor:pointer;min-width:38px;
+}
+.seg button + button{border-left:1px solid var(--rule)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{color:var(--panel);background:var(--ink)}
+.seg button.y[aria-pressed="true"]{background:var(--up);color:#06181b}
+.seg button.n[aria-pressed="true"]{background:var(--down);color:#fff}
+:root[data-theme="dark"] .seg button.n[aria-pressed="true"],
+:root:not([data-theme="light"]) .seg button.n[aria-pressed="true"]{color:#2b0413}
+
+.fader{display:flex;align-items:center;gap:8px;width:186px}
+.fader input[type=range]{width:120px}
+.fader .lr{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-2);width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.contrib{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500;width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.contrib.pos{color:var(--up)}
+.contrib.neg{color:var(--down)}
+.contrib.zero{color:var(--flat)}
+.adv{
+  grid-column:1/-1;display:none;gap:14px;align-items:center;flex-wrap:wrap;
+  border-top:1px dotted var(--rule);padding-top:8px;margin-top:2px;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);
+}
+body.show-adv .adv{display:flex}
+.adv input[type=number]{
+  background:var(--panel-2);border:1px solid var(--rule);color:var(--ink);font:inherit;font-size:11.5px;
+  width:66px;padding:3px 5px;border-radius:2px;
+}
+@media(max-width:640px){
+  .strip{grid-template-columns:minmax(0,1fr)}
+  .strip .controls{justify-self:start;width:100%}
+  .fader{width:100%}
+  .fader input[type=range]{flex:1}
+}
+
+/* ---------- master ---------- */
+.master .panel + .panel{margin-top:20px}
+.readout{padding:18px 16px 16px}
+.prob{display:flex;align-items:baseline;gap:10px}
+.prob .val{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 112,"wght" 800;font-size:64px;line-height:.85;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.prob .pc{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 100,"wght" 600;font-size:22px;color:var(--muted)}
+.oneIn{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);margin-top:8px}
+.meter{margin-top:14px;height:14px;background:var(--panel-2);border:1px solid var(--rule);position:relative;overflow:hidden}
+.meter .fill{position:absolute;inset:0 auto 0 0;background:var(--up);width:0%}
+.meter .tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.meterlabels{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);margin-top:5px}
+.delta{
+  margin-top:14px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-2);
+}
+.delta b{font-weight:600}
+.wf{padding:8px 10px 12px}
+.wf svg{display:block;width:100%;height:auto}
+.movers{padding:6px 16px 14px}
+.mover{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dotted var(--rule-soft);font-size:13px}
+.mover:last-child{border-bottom:0}
+.mover .m-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.mover .m-v{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-variant-numeric:tabular-nums}
+.empty{font-size:12.5px;color:var(--muted);padding:8px 0}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+.tbtn{
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--panel);border:1px solid var(--rule);color:var(--ink-2);padding:7px 11px;cursor:pointer;border-radius:2px;
+}
+.tbtn:hover{border-color:var(--ink-2);color:var(--ink)}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tbtn.spacer{margin-left:auto;background:transparent;border:0;cursor:default;color:var(--muted);text-transform:none;letter-spacing:0}
+
+/* ---------- upside band ---------- */
+.upside{margin-top:8px}
+.upside-body{padding:14px 16px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.up-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;border-left:2px solid var(--up);padding:4px 0 4px 10px}
+.up-item.dn{border-left-color:var(--down)}
+.up-item .u-n{font-size:13px;color:var(--ink-2);line-height:1.3}
+.up-item .u-v{font-family:"IBM Plex Mono",monospace;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- method ---------- */
+.method{margin-top:30px;border-top:2px solid var(--ink);padding-top:20px}
+.method h2{font-variation-settings:"wdth" 112,"wght" 700;font-size:18px;text-transform:uppercase;letter-spacing:.03em}
+.method .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:14px}
+.method p{margin:0 0 10px;font-size:13.5px;color:var(--ink-2);max-width:62ch}
+.method h4{margin:0 0 6px;font-size:12px;font-family:"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.method code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:var(--panel-2);padding:1px 5px;border:1px solid var(--rule-soft)}
+.eq{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--panel);border:1px solid var(--rule);padding:10px 12px;overflow-x:auto;color:var(--ink)}
+
+@media (prefers-reduced-motion: no-preference){
+  .meter .fill{transition:width .18s ease-out}
+  .prob .val{transition:color .18s ease-out}
+}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">Bayesian A&amp;R &middot; UK market</div>
+      <h1>Breakout Desk</h1>
+      <p class="lede">Set the base rate for the reference class the artist actually belongs to, then move each factor to <b>yes</b>, <b>no</b> or leave it unknown. Every factor is a likelihood ratio; the desk multiplies them onto the prior odds and reports where the artist lands.</p>
+      <div class="defbox">
+        <label for="defn">Breakout means</label>
+        <input id="defn" type="text" value="a UK Top 40 single or album, plus a sold-out 1,500-cap headline, within 24 months">
+      </div>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">Theme</button>
+  </header>
+
+  <div class="cols">
+    <div>
+      <section class="panel prior">
+        <div class="panel-hd">
+          <h2>1 &middot; Reference class</h2>
+          <div class="sub">The base rate before any evidence</div>
+        </div>
+        <div class="prior-body">
+          <div class="class-chips" id="classChips"></div>
+          <div class="sliderrow">
+            <label for="priorRange">Base rate</label>
+            <input type="range" id="priorRange" min="0" max="1000" value="500" aria-label="Base rate of breakout in the reference class">
+            <div class="big-rate num" id="priorOut">3.0%</div>
+          </div>
+          <p class="hint">Out of 100 artists in this class, how many hit the definition above? Industry rules of thumb sit low: a few per cent for a developing indie signing, higher for a funded major priority. Set it to match <em>your</em> roster, not the whole market — the posterior is only as honest as this number.</p>
+          <div class="sliderrow">
+            <label for="dampRange">Overlap discount</label>
+            <input type="range" id="dampRange" min="30" max="100" value="70" aria-label="Overlap discount on combined evidence">
+            <div class="big-rate num" id="dampOut">0.70</div>
+          </div>
+          <p class="hint">Radio, editorial, press and agent interest arrive together — treating them as independent multiplies the same news several times. This shrinks the summed evidence before it meets the prior. 1.00 is naive Bayes; 0.75 assumes a fair amount of overlap.</p>
+          <div class="sliderrow">
+            <label for="capRange">Evidence ceiling</label>
+            <input type="range" id="capRange" min="40" max="250" value="120" aria-label="Ceiling on total evidence in decibans">
+            <div class="big-rate num" id="capOut">12.0 dB</div>
+          </div>
+          <p class="hint" id="capHint">No pile of tick-boxes should reach certainty. Evidence is squeezed towards this ceiling, so the twentieth good sign is worth far less than the second. 12 dB caps the swing at roughly sixteen times the base odds.</p>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <button class="tbtn" id="advBtn" type="button" aria-pressed="false">Tune prevalence</button>
+        <button class="tbtn" id="clearBtn" type="button">Clear factors</button>
+        <button class="tbtn" id="resetBtn" type="button">Reset weights</button>
+        <span class="tbtn spacer" id="scenLabel"></span>
+      </div>
+
+      <section class="panel prior" style="margin-bottom:26px">
+        <div class="panel-hd">
+          <h2>Scenarios</h2>
+          <div class="sub">Load a worked example, then edit it</div>
+        </div>
+        <div class="prior-body">
+          <div class="class-chips" id="scenChips"></div>
+        </div>
+      </section>
+
+      <div id="buses"></div>
+
+      <section class="panel upside">
+        <div class="panel-hd">
+          <h2>Largest available swings</h2>
+          <div class="sub">What one more fact would do to the posterior</div>
+        </div>
+        <div class="upside-body" id="upside"></div>
+      </section>
+    </div>
+
+    <div class="master">
+      <section class="panel">
+        <div class="panel-hd">
+          <h2>Master</h2>
+          <div class="sub">Posterior</div>
+        </div>
+        <div class="readout">
+          <div class="prob"><span class="val num" id="postVal">—</span><span class="pc">%</span></div>
+          <div class="oneIn" id="oneIn"></div>
+          <div class="meter"><div class="fill" id="meterFill"></div><div class="tick" id="meterTick" title="Base rate"></div></div>
+          <div class="meterlabels"><span>0%</span><span id="meterMid">base rate</span><span>100%</span></div>
+          <div class="delta" id="deltaLine"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd">
+          <h2>Evidence</h2>
+          <div class="sub">decibans, by bus</div>
+        </div>
+        <div class="wf" id="wf"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd">
+          <h2>What&rsquo;s moving it</h2>
+          <div class="sub">set factors</div>
+        </div>
+        <div class="movers" id="movers"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="method">
+    <h2>How the desk computes</h2>
+    <div class="grid">
+      <div>
+        <h4>The arithmetic</h4>
+        <div class="eq">posterior odds = prior odds &times; &prod; LR<sub>i</sub><sup>&lambda;</sup></div>
+        <p style="margin-top:10px">A factor set to <b>yes</b> contributes its likelihood ratio LR+ — how much more often that fact shows up in breakout artists than in the rest of the class. Unknown contributes 1 and changes nothing, which is the point of having a third state.</p>
+      </div>
+      <div>
+        <h4>Where LR&minus; comes from</h4>
+        <div class="eq">LR&minus; = (1 &minus; LR+ &middot; q) / (1 &minus; q)</div>
+        <p style="margin-top:10px">You set LR+ and <code>q</code>, the prevalence of the factor among the <em>non</em>-breakouts in the class. The absence weight then follows arithmetically rather than being guessed twice. Rare, decisive factors punish their absence barely at all; common ones punish it hard. Turn on <b>Tune prevalence</b> to edit <code>q</code> and see each LR&minus;.</p>
+      </div>
+      <div>
+        <h4>Decibans</h4>
+        <p>Evidence is reported in decibans — <code>10 &middot; log&#8321;&#8320;(LR)</code>, Good and Turing&rsquo;s unit. They add, so the bus chart is a straight sum: +10 dB is a tenfold shift in the odds, +3 dB is roughly a doubling. It is the only honest way to compare a radio playlist with a merch figure.</p>
+      </div>
+      <div>
+        <h4>What it can&rsquo;t do</h4>
+        <p>These factors are not independent. The overlap discount shrinks their sum and the ceiling squeezes it through <code>C·tanh(&Sigma;/C)</code>, so twenty ticked boxes can never reach certainty — the compressed total is then shared back across the factors, which is why a row&rsquo;s dB moves when you set another one. The default LR+ values are priors of judgement, not fitted estimates — the tool is for making disagreement explicit and testable, so keep a record of what you set and check it against outcomes. Set the base rate wrong and everything downstream is wrong with it.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- model ---------------- */
+
+var GROUPS = [
+  {id:"team",   n:"Team & runway",     sub:"Who is around the artist, and for how long", short:"Team"},
+  {id:"demand", n:"Demand signals",    sub:"What the audience does unprompted",          short:"Demand"},
+  {id:"live",   n:"Live trajectory",   sub:"Rooms, sell-through, bills",                 short:"Live"},
+  {id:"gate",   n:"Gatekeepers",       sub:"Radio, editorial, press, sync, lists",       short:"Gates"},
+  {id:"artist", n:"Artist & catalogue",sub:"The thing itself",                           short:"Artist"}
+];
+
+/* lr = likelihood ratio when present; q = prevalence among non-breakouts in the class */
+var FACTORS = [
+  {id:"mgr",       g:"team",  n:"Manager has broken an act before",     d:"Previously took an artist to a UK Top 40 record or a 2,000-cap headline", lr:3.0, q:0.12},
+  {id:"agent",     g:"team",  n:"Agent at a major booking agency",      d:"WME, UTA, CAA, Wasserman, Primary — signed, not “interested”",  lr:3.2, q:0.10},
+  {id:"label",     g:"team",  n:"Committed UK marketing spend",         d:"Label or distributor has budget booked against a dated campaign",         lr:4.0, q:0.08},
+  {id:"pub",       g:"team",  n:"Publishing deal with active creative", d:"A song plugger working the catalogue, not just an admin deal",            lr:2.0, q:0.15},
+  {id:"runway",    g:"team",  n:"18+ months of funded runway",          d:"The campaign can survive one release cycle failing",                      lr:2.2, q:0.20},
+
+  {id:"growth",    g:"demand",n:"Listeners compounding 15%+ a month",   d:"Three consecutive months, not a single spike month",                      lr:4.5, q:0.07},
+  {id:"ukshare",   g:"demand",n:"UK is 45%+ of streams",               d:"A concentrated home market beats a diffuse global trickle",                lr:2.0, q:0.25},
+  {id:"retention", g:"demand",n:"Save rate above genre norm",           d:"Listeners keep the track rather than pass through it",                    lr:2.5, q:0.18},
+  {id:"followers", g:"demand",n:"Sustained follower growth",            d:"Curve holds for 8+ weeks after any viral moment",                         lr:3.0, q:0.12},
+  {id:"ugc",       g:"demand",n:"Organic UGC traction on a song",       d:"Thousands of unpaid creations; no spend behind the sound",                lr:3.2, q:0.09},
+
+  {id:"capdouble", g:"live",  n:"Headline capacity doubled in 12 months",d:"e.g. 150-cap to 350 to 800 — the ladder is being climbed",                lr:4.0, q:0.08},
+  {id:"sellout",   g:"live",  n:"Headline sells out inside a week",     d:"Demand outruns the room, so the next room can be bigger",                 lr:3.5, q:0.10},
+  {id:"festival",  g:"live",  n:"Moved up a UK festival bill",          d:"Year-on-year climb at Glastonbury, Reading, Latitude, TRNSMT",            lr:2.8, q:0.10},
+  {id:"support",   g:"live",  n:"Main support on a national tour",      d:"In front of a bigger act's audience, nightly",                            lr:2.6, q:0.12},
+  {id:"merch",     g:"live",  n:"Merch above £8 per head",         d:"Fans buying identity, not just a ticket",                                 lr:2.2, q:0.15},
+
+  {id:"radio1",    g:"gate",  n:"Radio 1 playlist or 6 Music A-list",   d:"Any list counts; specialist-only play does not",                           lr:5.0, q:0.05},
+  {id:"editorial", g:"gate",  n:"UK editorial playlist support",        d:"New Music Friday UK, Hot Hits UK — editorial, not algorithmic",           lr:3.0, q:0.12},
+  {id:"lists",     g:"gate",  n:"On a tastemaker list",                 d:"BBC Sound Of longlist, BRITs Rising Star, Mercury, Ivors Rising",         lr:6.0, q:0.03},
+  {id:"press",     g:"gate",  n:"Sustained national press",             d:"Features in the Guardian, NME, DIY, Clash — not single reviews",         lr:2.4, q:0.14},
+  {id:"sync",      g:"gate",  n:"Significant sync placement",           d:"National TV campaign, major game, drama trailer",                        lr:2.5, q:0.08},
+
+  {id:"writes",    g:"artist",n:"Writes or co-writes the material",     d:"Control of the songs, and the publishing income that follows",           lr:1.6, q:0.45},
+  {id:"catalogue", g:"artist",n:"10+ release-ready masters",            d:"Enough finished music to answer a moment within weeks",                   lr:1.8, q:0.30},
+  {id:"identity",  g:"artist",n:"Visual identity that travels",         d:"Recognisable with the sound off — sleeve, stage, clothes",                lr:2.6, q:0.15},
+  {id:"frontperson",g:"artist",n:"Room turns for them live",            d:"Front-person command evidenced in front of strangers, not fans",          lr:2.4, q:0.18},
+  {id:"second",    g:"artist",n:"Not a first project",                  d:"Previous act, credited feature or writing career already behind them",    lr:1.9, q:0.15}
+];
+
+var CLASSES = [
+  {id:"unsigned",n:"Unsigned, self-releasing", p:0.004, note:"< 10k monthly listeners"},
+  {id:"indie",   n:"Indie debut",              p:0.030, note:"First funded campaign"},
+  {id:"major",   n:"Major-label priority",     p:0.120, note:"Budget committed"},
+  {id:"charted", n:"Already charted once",     p:0.280, note:"One UK Top 40 entry"}
+];
+
+function S(keys){ var o={}, i; for(i=0;i<FACTORS.length;i++) o[FACTORS[i].id]="u"; for(var k in keys) o[k]=keys[k]; return o; }
+
+var SCENARIOS = [
+  {id:"toilet", n:"Toilet-circuit indie band", note:"Live-led, no radio pop", prior:0.030, states:S({
+    mgr:"y",agent:"y",label:"n",runway:"y",
+    growth:"n",ukshare:"y",retention:"y",ugc:"n",
+    capdouble:"y",sellout:"y",festival:"y",support:"y",merch:"y",
+    radio1:"y",editorial:"n",press:"y",sync:"n",
+    writes:"y",catalogue:"y",frontperson:"y",second:"n"})},
+  {id:"tiktok", n:"TikTok-first bedroom pop", note:"Signal, no infrastructure", prior:0.004, states:S({
+    mgr:"n",agent:"n",label:"n",runway:"n",
+    growth:"y",ukshare:"n",retention:"n",followers:"y",ugc:"y",
+    festival:"n",support:"n",
+    radio1:"n",editorial:"y",lists:"n",press:"n",
+    writes:"y",catalogue:"n",identity:"y",second:"n"})},
+  {id:"priority", n:"Major-label pop priority", note:"Infrastructure, unproven live", prior:0.120, states:S({
+    mgr:"y",agent:"y",label:"y",pub:"y",runway:"y",
+    growth:"y",ukshare:"y",followers:"y",
+    festival:"y",support:"y",
+    radio1:"y",editorial:"y",lists:"y",press:"y",sync:"y",
+    writes:"n",catalogue:"y",identity:"y",frontperson:"y",second:"n"})}
+];
+
+/* ---------------- state ---------------- */
+
+var KEY="breakout-desk-v1";
+var state={prior:0.03, damp:0.75, cap:12, defn:"", scen:"toilet", f:{}};
+
+function defaults(){
+  var f={},i,x;
+  for(i=0;i<FACTORS.length;i++){ x=FACTORS[i]; f[x.id]={s:"u", lr:x.lr, q:x.q}; }
+  return f;
+}
+function loadScenario(sc){
+  state.prior=sc.prior; state.scen=sc.id;
+  for(var id in state.f){ state.f[id].s = sc.states[id] || "u"; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function restore(){
+  try{
+    var raw=localStorage.getItem(KEY); if(!raw) return false;
+    var o=JSON.parse(raw); if(!o||!o.f) return false;
+    state.prior=+o.prior||0.03; state.damp=+o.damp||0.75; state.cap=clamp(+o.cap||12,4,25); state.defn=o.defn||""; state.scen=o.scen||"";
+    for(var id in state.f){ if(o.f[id]){
+      state.f[id].s=o.f[id].s||"u";
+      state.f[id].q=clamp(+o.f[id].q||state.f[id].q,0.01,0.7);
+      state.f[id].lr=clampLR(+o.f[id].lr||state.f[id].lr, state.f[id].q);
+    }}
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------------- maths ---------------- */
+
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function maxLR(q){ return Math.min(20, 0.985/q); }
+function clampLR(lr,q){ return clamp(lr, 1.05, maxLR(q)); }
+function lrMinus(lr,q){ return Math.max(0.02, (1 - lr*q)/(1 - q)); }
+function db(x){ return 10*Math.log10(x); }
+function odds(p){ return p/(1-p); }
+function fromOdds(o){ return o/(1+o); }
+
+function stateLR(x, s){
+  var st=state.f[x.id];
+  if(s==="y") return st.lr;
+  if(s==="n") return lrMinus(st.lr, st.q);
+  return 1;
+}
+/* raw decibans for one factor, before overlap discount and ceiling */
+function rawDb(x, override){
+  var s = (override && override.id===x.id) ? override.s : state.f[x.id].s;
+  return db(stateLR(x, s));
+}
+/* the whole pipeline: raw sum -> overlap discount -> soft ceiling */
+function compute(override){
+  var raws=[], sum=0, i, d;
+  for(i=0;i<FACTORS.length;i++){ d=rawDb(FACTORS[i], override); raws.push(d); sum+=d; }
+  var disc = state.damp * sum;
+  var C = state.cap;
+  var net = C * Math.tanh(disc / C);
+  var ratio = sum===0 ? 0 : net/sum;
+  var priorDb = db(odds(state.prior));
+  var totalDb = priorDb + net;
+  return {
+    raws:raws, raw:sum, disc:disc, net:net, ratio:ratio,
+    priorDb:priorDb, totalDb:totalDb,
+    p: fromOdds(Math.pow(10, totalDb/10))
+  };
+}
+
+/* ---------------- helpers ---------------- */
+
+function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function fmtPct(p){
+  if(p<0.01) return (p*100).toFixed(2);
+  if(p<0.1)  return (p*100).toFixed(1);
+  return (p*100).toFixed(1);
+}
+function fmtDb(v){ return (v>=0?"+":"−") + Math.abs(v).toFixed(1); }
+function fmtPP(v){ var s=v>=0?"+":"−"; return s + Math.abs(v*100).toFixed(1) + "pp"; }
+
+/* log-scaled range mapping */
+function toSlider(v,lo,hi){ return Math.round(1000*Math.log(v/lo)/Math.log(hi/lo)); }
+function fromSlider(s,lo,hi){ return lo*Math.pow(hi/lo, s/1000); }
+
+/* ---------------- build ---------------- */
+
+var refs={}; /* per factor DOM refs */
+
+function buildClasses(){
+  var box=document.getElementById("classChips");
+  CLASSES.forEach(function(c){
+    var b=el("button","chip"); b.type="button";
+    b.appendChild(el("b",null,c.n));
+    b.appendChild(el("span",null,(c.p*100).toFixed(c.p<0.01?1:0)+"% base · "+c.note));
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){ state.prior=c.p; syncPrior(); update(); });
+    box.appendChild(b); c._el=b;
+  });
+}
+function buildScenarios(){
+  var box=document.getElementById("scenChips");
+  SCENARIOS.forEach(function(sc){
+    var b=el("button","chip"); b.type="button";
+    b.appendChild(el("b",null,sc.n));
+    b.appendChild(el("span",null,sc.note));
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){ loadScenario(sc); syncAll(); update(); });
+    box.appendChild(b); sc._el=b;
+  });
+}
+
+function buildFactors(){
+  var host=document.getElementById("buses");
+  GROUPS.forEach(function(g){
+    var sec=el("section","panel bus");
+    var hd=el("div","bus-hd");
+    var left=el("div");
+    left.appendChild(el("h3",null,g.n));
+    left.appendChild(el("div","sub",g.sub));
+    hd.appendChild(left);
+    var dbEl=el("div","busdb num","+0.0 dB"); hd.appendChild(dbEl);
+    g._db=dbEl;
+    sec.appendChild(hd);
+
+    FACTORS.filter(function(x){return x.g===g.id;}).forEach(function(x){
+      var row=el("div","strip");
+      var main=el("div");
+      main.appendChild(el("div","name",x.n));
+      main.appendChild(el("div","note",x.d));
+      row.appendChild(main);
+
+      var ctr=el("div","controls");
+      var seg=el("div","seg"); seg.setAttribute("role","group");
+      seg.setAttribute("aria-label",x.n);
+      var btns={};
+      [["y","YES"],["u","?"],["n","NO"]].forEach(function(pair){
+        var b=el("button",pair[0],pair[1]); b.type="button";
+        b.setAttribute("aria-pressed","false");
+        b.addEventListener("click",function(){ state.f[x.id].s=pair[0]; update(); });
+        seg.appendChild(b); btns[pair[0]]=b;
+      });
+      ctr.appendChild(seg);
+
+      var fader=el("div","fader");
+      var r=document.createElement("input");
+      r.type="range"; r.min=0; r.max=1000;
+      r.setAttribute("aria-label","Evidence weight for: "+x.n);
+      r.addEventListener("input",function(){
+        var st=state.f[x.id];
+        st.lr=clampLR(fromSlider(+r.value,1.05,maxLR(st.q)), st.q);
+        update();
+      });
+      var lrOut=el("div","lr","");
+      fader.appendChild(r); fader.appendChild(lrOut);
+      ctr.appendChild(fader);
+
+      var contrib=el("div","contrib zero","0.0");
+      contrib.title="Decibans this factor contributes";
+      ctr.appendChild(contrib);
+      row.appendChild(ctr);
+
+      var adv=el("div","adv");
+      var qlab=el("label",null,"prevalence q "); qlab.setAttribute("for","q-"+x.id);
+      var q=document.createElement("input");
+      q.type="number"; q.id="q-"+x.id; q.min="0.01"; q.max="0.70"; q.step="0.01";
+      q.addEventListener("change",function(){
+        var st=state.f[x.id];
+        st.q=clamp(parseFloat(q.value)||st.q,0.01,0.70);
+        st.lr=clampLR(st.lr,st.q);
+        update();
+      });
+      qlab.appendChild(q);
+      adv.appendChild(qlab);
+      var lrm=el("span",null,""); adv.appendChild(lrm);
+      var ceil=el("span",null,""); adv.appendChild(ceil);
+      row.appendChild(adv);
+
+      sec.appendChild(row);
+      refs[x.id]={row:row,btns:btns,range:r,lrOut:lrOut,contrib:contrib,q:q,lrm:lrm,ceil:ceil};
+    });
+    host.appendChild(sec);
+  });
+}
+
+/* ---------------- sync controls from state ---------------- */
+
+function syncPrior(){
+  document.getElementById("priorRange").value = toSlider(clamp(state.prior,0.001,0.5),0.001,0.5);
+  document.getElementById("dampRange").value = Math.round(state.damp*100);
+  document.getElementById("capRange").value = Math.round(state.cap*10);
+}
+function syncAll(){
+  syncPrior();
+  FACTORS.forEach(function(x){
+    var st=state.f[x.id], r=refs[x.id];
+    r.range.value = toSlider(clampLR(st.lr,st.q),1.05,maxLR(st.q));
+    r.q.value = st.q.toFixed(2);
+  });
+}
+
+/* ---------------- waterfall ---------------- */
+
+function waterfall(priorDb, busDbs, totalDb){
+  var W=340,H=196,padT=24,padB=34,padL=6,padR=6;
+  var cols=[{k:"Prior",v:priorDb,t:"total"}];
+  GROUPS.forEach(function(g,i){ cols.push({k:g.short,v:busDbs[i],t:"delta"}); });
+  cols.push({k:"Post",v:totalDb,t:"total"});
+
+  var run=0, pts=[0], i, c;
+  for(i=0;i<cols.length;i++){
+    c=cols[i];
+    if(c.t==="total"){ c.from=0; c.to=c.v; run=c.v; }
+    else { c.from=run; c.to=run+c.v; run=c.to; }
+    pts.push(c.from,c.to);
+  }
+  var lo=Math.min.apply(null,pts), hi=Math.max.apply(null,pts);
+  if(hi-lo<4){ hi+=2; lo-=2; }
+  var pad=(hi-lo)*0.12; hi+=pad; lo-=pad;
+  var plotH=H-padT-padB;
+  function y(v){ return padT + (hi-v)/(hi-lo)*plotH; }
+  var colW=(W-padL-padR)/cols.length, bw=Math.min(28,colW-14);
+
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evidence in decibans, from prior to posterior">';
+  var y0=y(0);
+  s+='<line x1="'+padL+'" y1="'+y0.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y0.toFixed(1)+'" stroke="var(--rule)" stroke-width="1"/>';
+  s+='<text x="'+padL+'" y="'+(y0-4).toFixed(1)+'" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="var(--muted)">even odds</text>';
+
+  for(i=0;i<cols.length;i++){
+    c=cols[i];
+    var cx=padL+colW*i+colW/2, x=cx-bw/2;
+    var yt=Math.min(y(c.from),y(c.to)), yb=Math.max(y(c.from),y(c.to));
+    var h=Math.max(1.5,yb-yt);
+    var fill = c.t==="total" ? "var(--flat)" : (c.v>=0 ? "var(--up)" : "var(--down)");
+    var op = c.t==="total" ? "0.55" : "0.95";
+    s+='<rect x="'+x.toFixed(1)+'" y="'+yt.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+fill+'" fill-opacity="'+op+'"/>';
+    if(c.t==="total") s+='<rect x="'+x.toFixed(1)+'" y="'+yt.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-width="1"/>';
+    if(i<cols.length-1){
+      var nx=padL+colW*(i+1)+colW/2-bw/2;
+      s+='<line x1="'+(x+bw).toFixed(1)+'" y1="'+y(c.to).toFixed(1)+'" x2="'+nx.toFixed(1)+'" y2="'+y(c.to).toFixed(1)+'" stroke="var(--rule)" stroke-width="1" stroke-dasharray="2 2"/>';
+    }
+    var lab = (c.t==="total"? fmtDb(c.v) : fmtDb(c.v));
+    var ly = c.to>=c.from ? yt-5 : yb+10;
+    s+='<text x="'+cx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="var(--ink-2)">'+lab+'</text>';
+    s+='<text x="'+cx.toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="var(--muted)">'+c.k+'</text>';
+  }
+  s+='<text x="'+(W/2)+'" y="'+(H-3)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="var(--muted)">decibans · +10 dB = ten times the odds</text>';
+  s+='</svg>';
+  return s;
+}
+
+/* ---------------- update ---------------- */
+
+function update(){
+  var i,x,st,r;
+  var C = compute(null);
+
+  var busDbs=GROUPS.map(function(){return 0;});
+  var setList=[];
+  for(i=0;i<FACTORS.length;i++){
+    x=FACTORS[i]; st=state.f[x.id]; r=refs[x.id];
+    r.btns.y.setAttribute("aria-pressed", st.s==="y"?"true":"false");
+    r.btns.u.setAttribute("aria-pressed", st.s==="u"?"true":"false");
+    r.btns.n.setAttribute("aria-pressed", st.s==="n"?"true":"false");
+    r.row.className = "strip" + (st.s==="y"?" on":(st.s==="n"?" off":""));
+    r.lrOut.textContent = "×" + st.lr.toFixed(2);
+    r.range.value = toSlider(clampLR(st.lr,st.q),1.05,maxLR(st.q));
+    var d = C.raws[i] * C.ratio;
+    r.contrib.textContent = st.s==="u" ? "—" : fmtDb(d);
+    r.contrib.className = "contrib " + (st.s==="u" ? "zero" : (d>=0?"pos":"neg"));
+    r.contrib.title = st.s==="u" ? "Unknown: contributes nothing"
+      : (st.s==="y" ? "LR+ ×"+st.lr.toFixed(2) : "LR− ×"+lrMinus(st.lr,st.q).toFixed(2))
+        + " — raw " + fmtDb(C.raws[i]) + " dB, " + fmtDb(d) + " dB after discount and ceiling";
+    r.lrm.textContent = "LR− ×"+lrMinus(st.lr,st.q).toFixed(2);
+    r.ceil.textContent = "max LR+ ×"+maxLR(st.q).toFixed(1);
+    if(document.activeElement!==r.q) r.q.value = st.q.toFixed(2);
+    busDbs[GROUPS.findIndex(function(g){return g.id===x.g;})] += d;
+    if(st.s!=="u") setList.push({x:x,d:d});
+  }
+  GROUPS.forEach(function(g,k){ g._db.textContent = fmtDb(busDbs[k])+" dB"; });
+
+  var priorDb = C.priorDb, totalDb = C.totalDb, post = C.p;
+
+  document.getElementById("priorOut").textContent = fmtPct(state.prior)+"%";
+  document.getElementById("dampOut").textContent = state.damp.toFixed(2);
+  document.getElementById("capOut").textContent = state.cap.toFixed(1)+" dB";
+  document.getElementById("capHint").textContent =
+    "No pile of tick-boxes should reach certainty. Evidence is squeezed towards this ceiling, so the twentieth good sign is worth far less than the second. "
+    + state.cap.toFixed(1) + " dB caps the swing at about " + Math.pow(10,state.cap/10).toFixed(0) + "× the base odds"
+    + (C.raw!==0 ? "; right now " + fmtDb(C.raw) + " dB of raw evidence is compressed to " + fmtDb(C.net) + " dB." : ".");
+  CLASSES.forEach(function(c){ c._el.setAttribute("aria-pressed", Math.abs(c.p-state.prior)<1e-9 ? "true":"false"); });
+  SCENARIOS.forEach(function(s){ s._el.setAttribute("aria-pressed", s.id===state.scen ? "true":"false"); });
+
+  document.getElementById("postVal").textContent = fmtPct(post);
+  document.getElementById("oneIn").textContent = "about 1 in " + (post>0 ? Math.round(1/post).toLocaleString("en-GB") : "∞")
+    + "  ·  odds " + odds(post).toFixed(odds(post)<1?3:2) + ":1";
+  document.getElementById("meterFill").style.width = (post*100).toFixed(2)+"%";
+  document.getElementById("meterTick").style.left = (state.prior*100).toFixed(2)+"%";
+  document.getElementById("meterMid").textContent = "base rate " + fmtPct(state.prior) + "%";
+
+  var mult = odds(post)/odds(state.prior);
+  document.getElementById("deltaLine").innerHTML =
+    "Evidence moves the odds <b>×"+ (mult>=1 ? mult.toFixed(mult>10?0:1) : mult.toFixed(2)) +"</b>"
+    + " · <b>"+fmtDb(C.net)+" dB</b> net of <b>"+fmtDb(C.raw)+" dB</b> raw · "
+    + fmtPct(state.prior)+"% → <b>"+fmtPct(post)+"%</b>";
+
+  document.getElementById("wf").innerHTML = waterfall(priorDb, busDbs, totalDb);
+
+  /* movers */
+  var mv=document.getElementById("movers");
+  mv.innerHTML="";
+  setList.sort(function(a,b){ return Math.abs(b.d)-Math.abs(a.d); });
+  if(!setList.length){ mv.appendChild(el("div","empty","Nothing set yet — every factor is unknown, so the posterior is the base rate.")); }
+  setList.slice(0,8).forEach(function(m){
+    var row=el("div","mover");
+    row.appendChild(el("div","m-n",m.x.n));
+    var v=el("div","m-v",fmtDb(m.d)+" dB");
+    v.style.color = m.d>=0 ? "var(--up)" : "var(--down)";
+    row.appendChild(v);
+    mv.appendChild(row);
+  });
+
+  /* available swings */
+  var ups=[],dns=[];
+  for(i=0;i<FACTORS.length;i++){
+    x=FACTORS[i]; st=state.f[x.id];
+    if(st.s!=="y") ups.push({x:x, dp:compute({id:x.id,s:"y"}).p-post, from:st.s});
+    if(st.s!=="n") dns.push({x:x, dp:compute({id:x.id,s:"n"}).p-post, from:st.s});
+  }
+  ups.sort(function(a,b){return b.dp-a.dp;});
+  dns.sort(function(a,b){return a.dp-b.dp;});
+  var band=document.getElementById("upside");
+  band.innerHTML="";
+  ups.slice(0,3).forEach(function(u){
+    var it=el("div","up-item");
+    it.appendChild(el("div","u-n",(u.from==="n"?"Reverse: ":"Confirm: ")+u.x.n));
+    it.appendChild(el("div","u-v",fmtPP(u.dp)));
+    it.querySelector(".u-v").style.color="var(--up)";
+    band.appendChild(it);
+  });
+  dns.slice(0,3).forEach(function(u){
+    var it=el("div","up-item dn");
+    it.appendChild(el("div","u-n",(u.from==="y"?"If it falls away: ":"If ruled out: ")+u.x.n));
+    it.appendChild(el("div","u-v",fmtPP(u.dp)));
+    it.querySelector(".u-v").style.color="var(--down)";
+    band.appendChild(it);
+  });
+
+  var sc=SCENARIOS.filter(function(s){return s.id===state.scen;})[0];
+  document.getElementById("scenLabel").textContent = sc ? ("Loaded example: "+sc.n+" — edit freely") : "Your own reading";
+  save();
+}
+
+/* ---------------- wiring ---------------- */
+
+state.f=defaults();
+buildClasses(); buildScenarios(); buildFactors();
+
+var restored=restore();
+if(!restored) loadScenario(SCENARIOS[0]);
+if(state.defn) document.getElementById("defn").value=state.defn;
+
+document.getElementById("priorRange").addEventListener("input",function(){
+  state.prior=fromSlider(+this.value,0.001,0.5); state.scen=state.scen; update();
+});
+document.getElementById("dampRange").addEventListener("input",function(){
+  state.damp=+this.value/100; update();
+});
+document.getElementById("capRange").addEventListener("input",function(){
+  state.cap=+this.value/10; update();
+});
+document.getElementById("defn").addEventListener("input",function(){ state.defn=this.value; save(); });
+
+document.getElementById("advBtn").addEventListener("click",function(){
+  var on=document.body.classList.toggle("show-adv");
+  this.setAttribute("aria-pressed",on?"true":"false");
+});
+document.getElementById("clearBtn").addEventListener("click",function(){
+  for(var id in state.f) state.f[id].s="u";
+  state.scen=""; update();
+});
+document.getElementById("resetBtn").addEventListener("click",function(){
+  FACTORS.forEach(function(x){ state.f[x.id].lr=x.lr; state.f[x.id].q=x.q; });
+  syncAll(); update();
+});
+document.getElementById("themeBtn").addEventListener("click",function(){
+  var root=document.documentElement, cur=root.getAttribute("data-theme");
+  var dark = cur ? cur==="dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  root.setAttribute("data-theme", dark ? "light" : "dark");
+});
+
+syncAll();
+update();
+})();
+</script>
