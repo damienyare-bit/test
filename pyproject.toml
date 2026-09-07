@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mdx-distribution-analyzer"
+version = "1.0.0"
+description = "Analyze Middle East music distribution agreements: renewals, label activity, revenue and advances."
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0"]
+
+[project.scripts]
+mdx = "mdx.cli:main"
+
+[tool.setuptools]
+packages = ["mdx"]

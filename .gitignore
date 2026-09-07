@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+# Your real deal terms and distributor exports stay out of git.
+deals.yaml
+deals.json
+catalogue*.csv
+!data/catalogue.example.csv

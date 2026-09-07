@@ -1,0 +1,159 @@
+# Middle East distribution agreements.
+#
+# One entry per label you distribute. This file is the source of truth for
+# contract terms — the distributor export supplies activity and revenue, and
+# `label_id` is what joins the two, so it must match the label name in your
+# export exactly.
+#
+# Money fields are in each deal's own `currency`; the analyzer converts to the
+# reporting currency for comparison.
+
+config:
+  reporting_currency: USD
+  # Only override rates that matter to you; the rest fall back to defaults.
+  fx_rates:
+    TRY: 34.2
+    EGP: 48.5
+    SAR: 3.75
+    AED: 3.6725
+    MAD: 9.95
+    JOD: 0.709
+    IQD: 1310.0
+  thresholds:
+    quiet_days: 120
+    dormant_days: 240
+    margin_floor: 2000
+    expiry_warning_days: 180
+
+deals:
+  - label_id: kopru
+    label_name: Köprü Music
+    territory: TR
+    currency: TRY
+    start_date: 2023-01-01
+    end_date: 2026-12-31
+    notice_period_days: 60
+    auto_renew: false
+    renewal_term_months: 24
+    distribution_fee_pct: 15.0
+    advance_paid: 500000
+    advance_recouped: 462000
+    min_releases_per_year: 6
+    last_contact_date: 2026-08-20
+    notes: >-
+      Best performer in the portfolio. Wants a bigger commitment for 2027 and
+      has two albums in the pipeline.
+
+  - label_id: nile-tone
+    label_name: Nile Tone Records
+    territory: EG
+    currency: EGP
+    start_date: 2023-06-01
+    end_date: 2027-02-28
+    notice_period_days: 90
+    auto_renew: true
+    renewal_term_months: 12
+    distribution_fee_pct: 18.0
+    advance_paid: 0
+    advance_recouped: 0
+    min_releases_per_year: 4
+    last_contact_date: 2026-07-15
+    notes: Reliable Cairo indie. No advance ever taken.
+
+  - label_id: rasha-rec
+    label_name: Rasha Recordings
+    territory: SA
+    currency: SAR
+    start_date: 2022-09-01
+    end_date: 2027-08-31
+    notice_period_days: 365
+    auto_renew: true
+    renewal_term_months: 24
+    distribution_fee_pct: 20.0
+    advance_paid: 200000
+    advance_recouped: 91000
+    min_releases_per_year: 4
+    last_contact_date: 2026-02-10
+    notes: >-
+      Riyadh. Long notice period — the decision window closes a full year
+      before the term ends.
+
+  - label_id: dune-audio
+    label_name: Dune Audio
+    territory: AE
+    currency: AED
+    start_date: 2024-03-01
+    end_date: 2027-08-31
+    notice_period_days: 90
+    auto_renew: false
+    renewal_term_months: 12
+    distribution_fee_pct: 22.0
+    advance_paid: 150000
+    advance_recouped: 31000
+    min_releases_per_year: 3
+    last_contact_date: 2026-01-22
+    notes: Dubai. Took a large advance and has gone very quiet since.
+
+  - label_id: cedar-snd
+    label_name: Cedar Sound
+    territory: LB
+    currency: USD
+    start_date: 2022-02-01
+    end_date: 2027-01-31
+    notice_period_days: 120
+    auto_renew: true
+    renewal_term_months: 12
+    distribution_fee_pct: 15.0
+    advance_paid: 0
+    advance_recouped: 0
+    min_releases_per_year: 0
+    last_contact_date: 2026-03-05
+    notes: Beirut. Small catalogue, never really scaled.
+
+  - label_id: atlas-mgh
+    label_name: Atlas Maghreb
+    territory: MA
+    currency: MAD
+    start_date: 2024-09-01
+    end_date: 2027-08-31
+    notice_period_days: 60
+    auto_renew: false
+    renewal_term_months: 12
+    distribution_fee_pct: 20.0
+    advance_paid: 100000
+    advance_recouped: 21000
+    min_releases_per_year: 4
+    last_contact_date: 2026-04-18
+    notes: Casablanca. Signed on a four-a-year commitment it has not hit.
+
+  - label_id: levant-co
+    label_name: Levant Collective
+    territory: JO
+    currency: JOD
+    start_date: 2025-03-01
+    end_date: 2026-10-15
+    notice_period_days: 30
+    auto_renew: true
+    renewal_term_months: 12
+    distribution_fee_pct: 18.0
+    advance_paid: 30000
+    advance_recouped: 25500
+    min_releases_per_year: 4
+    last_contact_date: 2026-08-29
+    notes: Amman. Newest deal, growing fast, short first term.
+
+  - label_id: basra-bt
+    label_name: Basra Beat
+    territory: IQ
+    currency: IQD
+    start_date: 2023-04-01
+    end_date: 2026-10-31
+    notice_period_days: 0
+    auto_renew: false
+    renewal_term_months: 12
+    distribution_fee_pct: 25.0
+    advance_paid: 15000000
+    advance_recouped: 1100000
+    min_releases_per_year: 2
+    last_contact_date: 2025-11-30
+    notes: Effectively inactive for over a year.
