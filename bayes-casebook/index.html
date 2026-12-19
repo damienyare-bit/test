@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayes casebook</title>
+<meta name="claude:search" content="An endless practice game for Bayes' theorem. Every case is a freshly generated word problem (medical tests, spam filters, witnesses, factories, bags of marbles, loaded coins, odds and likelihood ratios) with new numbers each time. You answer as a percentage, take hints and check a full worked solution, using built-in tools: a step-by-step Bayes table, a frequency tree, a calculator and an odds converter. Graph-paper casebook look with a dot-grid picture of 1,000 cases.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#11131a);--grid:light-dark(#edf1f7,#181b25);--ink:light-dark(#1a1d28,#eceef5);--mute:light-dark(#5a6176,#a3a9ba);
+--card:light-dark(#ffffff,#171a23);--line:light-dark(#d7dce6,#2b3040);--soft:light-dark(#f3f5f9,#1f2331);
+--band:light-dark(#1a1d28,#090b10);--acc:light-dark(#d43a23,#ff6a4f);--sup:light-dark(#2347c5,#8aa3ff);--ok:light-dark(#0b7a50,#43d391);
+--panel:light-dark(#1a1d28,#0b0d13);--dot:#3d4357;--h0:#ff5b3d;--h1:#7393ff;--h2:#f4b733;--h3:#c27cff;
+--f:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--fd:'Space Grotesk',Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+h1,h2,h3{font-family:var(--fd);line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+.in{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+small,.small{font-size:13px}
+.mute{color:var(--mute)}
+
+/* header */
+.top{background:var(--band);color:#f1f2f6;padding:20px max(16px,4vw) 18px}
+.top .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(32px,4.5vw,50px);letter-spacing:-.01em}
+.top p{margin:6px 0 0;color:#b9bdcb;max-width:58ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+.ctrl label{display:grid;gap:4px;font-size:13px;color:#b9bdcb}
+.ctrl select{background:#262a38;border:1px solid #3a3f52;color:#f1f2f6;border-radius:9px;padding:0 10px;min-height:44px;font-size:16px}
+.chips{display:flex;gap:8px}
+.chips span{background:#262a38;border-radius:10px;padding:5px 12px;font-size:13px;color:#b9bdcb;display:grid;min-width:78px}
+.chips b{font:700 22px/1.15 var(--fd);color:#fff}
+
+/* desk */
+.desk{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding:22px max(16px,4vw) 40px}
+.desk>.in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:1000px){.desk>.in{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px -24px rgba(16,20,35,.5)}
+
+/* case */
+#case{container-type:inline-size;padding:clamp(16px,2.4vw,26px)}
+.chead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--mute)}
+.stamp{border:2px solid var(--acc);color:var(--acc);border-radius:8px;padding:1px 10px;font:700 15px/1.5 var(--fd);transform:rotate(-2deg)}
+.lvl{background:var(--soft);border-radius:99px;padding:2px 10px}
+.link{margin-left:auto;background:none;border:0;color:var(--sup);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px;font-size:14px}
+#ctitle{font-size:clamp(26px,3.4vw,36px);margin:8px 0 14px}
+.cbody{display:grid;gap:18px;align-items:start}
+@container (min-width:700px){.cbody{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.story p{margin:0 0 10px}
+.ask{font-weight:600;font-size:18px;line-height:1.45;margin:16px 0 14px;padding:12px 14px;background:var(--soft);border-radius:10px}
+.viz{margin:0;background:var(--panel);color:#e7e9f1;border-radius:14px;padding:10px 12px 12px}
+.viz svg{display:block;width:100%}
+.viz figcaption{font-size:13px;line-height:1.45;color:#c6cad6;margin-top:8px}
+.vt{display:flex;gap:4px;margin-bottom:8px}
+.vt button{background:#262a38;border:0;color:#c6cad6;border-radius:8px;padding:0 14px;font-size:14px;cursor:pointer;min-height:44px}
+.vt button.on{background:#f1f2f6;color:#1a1d28;font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 2px}
+.urns{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
+.urn{border:1.5px solid var(--line);border-radius:12px 12px 18px 18px;padding:8px 10px;flex:1 1 120px;max-width:180px;background:var(--soft)}
+.urn b{display:block;font-family:var(--fd)}
+.balls{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.balls i{width:15px;height:15px;border-radius:50%;box-shadow:inset -2px -3px 0 rgba(0,0,0,.22),inset 2px 2px 0 rgba(255,255,255,.35);border:1px solid rgba(0,0,0,.18)}
+.urn span{font-size:13px;color:var(--mute)}
+.coins{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 12px}
+.coins i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7dd85,#c99a2e 70%);border:1px solid #9c7419}
+.coins i.sp{outline:2.5px solid var(--acc);outline-offset:1px}
+.coins.dice i{border-radius:5px;background:#f4f4f2;border:1px solid #9aa0ad;position:relative}
+.coins.dice i::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#1a1d28}
+.ct{border-collapse:collapse;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+.ct th,.ct td{border:1px solid var(--line);padding:6px 10px;text-align:right}
+.ct th{text-align:left;font-weight:600;background:var(--soft)}
+.ct thead th{text-align:right}.ct thead th:first-child{text-align:left}
+.ct td.q{color:var(--acc);font-weight:700;text-align:center}
+
+/* answer */
+.gut{margin:4px 0 14px}
+.gut label{font-size:14px;color:var(--mute)}
+.gr{display:flex;gap:12px;align-items:center}
+.gr input{flex:1;accent-color:var(--acc);min-height:44px}
+.gr output{font:700 18px var(--fd);min-width:3.2em;text-align:right}
+.af>label{font-weight:600;display:block;margin-bottom:6px}
+.ar{display:flex;flex-wrap:wrap;gap:8px}
+.ain{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding-right:12px;flex:1 1 150px;max-width:230px}
+.ain input{border:0;background:none;padding:9px 12px;font-size:18px;width:100%;outline:none}
+.ain span{font-weight:600;color:var(--mute)}
+.ain:focus-within{border-color:var(--sup);box-shadow:0 0 0 3px color-mix(in srgb,var(--sup) 25%,transparent)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{border-color:transparent;background:var(--soft)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.read{font-size:13px;color:var(--mute);margin-top:6px;min-height:1.4em}
+.msg{border-radius:10px;padding:10px 14px;margin-top:12px}
+.msg.ok{background:color-mix(in srgb,var(--ok) 13%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+.msg.bad{background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.msg.info{background:var(--soft);border:1px solid var(--line)}
+.hints{margin:12px 0 0;padding-left:22px}
+.hints>li{margin:8px 0;padding:8px 12px;background:var(--soft);border-radius:10px}
+.setup{margin:6px 0 10px;padding-left:20px}
+.setup li{margin:2px 0;font-variant-numeric:tabular-nums}
+.setup span{color:var(--mute);font-size:14px}
+.setup span::before{content:"— "}
+.sol{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.sol h3{font-size:22px;margin-bottom:8px}
+.sol p{margin:8px 0}
+.sol .cap{font-weight:600;margin:14px 0 4px}
+.eq{font-size:17px;font-variant-numeric:tabular-nums}
+.tip{color:var(--mute)}
+.nextrow{margin-top:16px;display:flex;justify-content:flex-end}
+
+/* tables shared */
+table.bt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.bt th,.bt td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.bt thead th{font-size:13px;color:var(--mute);font-weight:600}
+.bt tfoot th,.bt tfoot td{border-bottom:0;font-weight:600}
+.bt.sol th,.bt.sol td{white-space:nowrap}
+.bt.sol tbody th{font-weight:500}
+.bt td.out{font-weight:600;min-width:62px}
+
+/* tools */
+#tools{padding:12px 14px 16px;position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto}
+@media (max-width:1000px){#tools{position:static;max-height:none}}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.tabs button{flex:none;background:none;border:0;border-radius:8px;padding:0 11px;min-height:44px;cursor:pointer;color:var(--mute);font-weight:600;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--card)}
+.lead{margin:0 0 10px;color:var(--mute);font-size:15px}
+.trow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.trow label{font-size:14px;display:flex;gap:6px;align-items:center}
+.tsel,.tin,#tools select,#tools input:not([type=range]){border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:16px;padding:7px 8px;min-height:40px}
+#bt{min-width:420px}
+#bt input{width:100%}
+#bt td:first-child input{min-width:72px}
+.rules3{display:grid;gap:8px;margin:12px 0 6px}
+.rules3 label{display:grid;grid-template-columns:9.5em minmax(0,1fr);align-items:center;gap:8px;font-size:14px;font-weight:600}
+#tools .rules3 select{width:100%;font-size:16px}
+.btm p.m{margin:6px 0;font-size:14px;line-height:1.45}
+.m.ok{color:var(--ok)}.m.bad{color:var(--acc)}.m.info{color:var(--mute)}
+.btsum{margin:8px 0;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:15px}
+.btn.sm{min-height:40px;font-size:14px;padding:0 12px}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;margin-bottom:6px}
+.frm label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.frm input,.frm select{width:100%}
+.tree{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 6px;justify-items:center;margin:10px 0 4px}
+.tree svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.tree svg line{stroke:var(--line);stroke-width:2}
+.tree svg text{font:13px var(--f);fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.node{position:relative;z-index:1;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:5px 6px;text-align:center;width:100%;max-width:136px}
+.node span{display:block;font-size:13px;color:var(--mute);line-height:1.25}
+.node b{font:700 18px var(--fd)}
+.node input{width:100%;text-align:center;padding:5px 2px!important;min-height:36px!important}
+#tools input.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+#tools input.near{border-color:#d99a1c;background:color-mix(in srgb,#d99a1c 12%,var(--card))}
+#tools input.bad{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card))}
+.r0{grid-column:1/5}.m1{grid-column:1/3}.m2{grid-column:3/5}.gap{grid-column:1/5;height:38px}
+.cdisp{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--soft)}
+.cdisp input{width:100%;border:0!important;background:none!important;font-size:18px!important;padding:4px 0!important;outline:none}
+.cout{font:700 26px/1.2 var(--fd);text-align:right;overflow-wrap:anywhere;min-height:32px}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}
+.keys button{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:17px;font-weight:500}
+.keys button.op{background:var(--soft)}
+.keys button.eq{grid-column:span 2;background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.chist{list-style:none;margin:0;padding:0;max-height:200px;overflow:auto}
+.chist button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;cursor:pointer;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-height:40px}
+.cv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.cv label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.cvout{font:600 17px/1.45 var(--fd);margin:12px 0;padding:10px 12px;background:var(--soft);border-radius:10px;min-height:48px}
+.rule{padding:10px 0;border-bottom:1px solid var(--line)}
+.rule:last-child{border:0}
+.rule h3{font-size:17px;margin-bottom:4px}
+.rule p,.rule ul{margin:4px 0;font-size:15px}
+.rule ul{padding-left:20px}
+.rule .f{font:600 16px var(--fd);background:var(--soft);display:inline-block;padding:4px 10px;border-radius:8px}
+
+/* stats */
+.stats{background:var(--band);color:#eceef5;padding:clamp(28px,4vw,54px) max(16px,4vw)}
+.stats h2{font-size:clamp(26px,3vw,34px);margin-bottom:18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px 22px;margin-bottom:28px}
+.figs b{display:block;font:700 clamp(32px,4vw,46px)/1.05 var(--fd)}
+.figs span{color:#aeb3c3;font-size:14px}
+.figs div:first-child b{color:var(--h0)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px 40px}
+.cols h3{font-size:18px;margin-bottom:10px}
+.tb{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.tb .bar{height:10px;background:#2b3042;border-radius:99px;overflow:hidden}
+.tb .bar i{display:block;height:100%;background:var(--h0)}
+.tb em{font-style:normal;color:#aeb3c3;text-align:right}
+#hist{list-style:none;margin:0;padding:0}
+#hist li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:4px 10px;padding:7px 0;border-bottom:1px solid #2b3042;font-size:14px}
+#hist li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:5px;background:#5b6175}
+#hist li.ok::before{background:#43d391}
+#hist li.meh::before{background:#f4b733}
+#hist li.rev::before{background:var(--h0)}
+#hist span{color:#aeb3c3;grid-column:2}
+.stats .btn{background:#262a38;border-color:#3a3f52;color:#eceef5;margin-top:24px}
+footer{padding:14px max(16px,4vw);font-size:13px;color:var(--mute);background:var(--bg)}
+footer p{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div>
+    <h1>Bayes casebook</h1>
+    <p>Endless cases with fresh numbers every time. Work out the posterior, then check your reasoning.</p>
+  </div>
+  <div class="ctrl">
+    <label>Level <select id="lvl"><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option><option value="0">Mixed</option></select></label>
+    <label>Case type <select id="focus"><option value="any">Any type</option></select></label>
+    <div class="chips"><span>Score <b id="sc">0</b></span><span>Streak <b id="st">0</b></span></div>
+  </div>
+</div></header>
+
+<main class="desk"><div class="in">
+  <section id="case" class="card" aria-labelledby="ctitle">
+    <div class="chead"><span class="stamp" id="cno">Case 1</span><span id="ctype"></span><span class="lvl" id="clvl"></span><button class="link" id="skip" type="button">Skip case</button></div>
+    <h2 id="ctitle">Loading a case…</h2>
+    <div class="cbody">
+      <div class="story" id="story"></div>
+      <figure class="viz" id="vizbox">
+        <div class="vt"><button type="button" id="vt-dots" class="on">Dots</button><button type="button" id="vt-area">Area</button></div>
+        <svg id="viz" role="img" aria-label="Picture of 1,000 cases"></svg>
+        <figcaption id="vcap"></figcaption>
+      </figure>
+    </div>
+    <p class="ask" id="ask"></p>
+    <div class="gut">
+      <label for="gut">Gut check (optional): before you calculate, where does your instinct put it?</label>
+      <div class="gr"><input type="range" id="gut" min="0" max="100" step="1" value="50"><output id="gutv" for="gut">–</output></div>
+    </div>
+    <form id="af" class="af" autocomplete="off">
+      <label for="ans">Your answer</label>
+      <div class="ar">
+        <div class="ain"><input id="ans" inputmode="decimal" placeholder="e.g. 12.5"><span>%</span></div>
+        <button class="btn pri" id="go">Check</button>
+        <button class="btn" type="button" id="hint">Hint</button>
+        <button class="btn ghost" type="button" id="reveal">Show solution</button>
+      </div>
+      <div class="read" id="aread">A percentage, to at least one decimal place. A fraction like 18/88 works too.</div>
+    </form>
+    <div id="fb" aria-live="polite"></div>
+    <ol id="hints" class="hints"></ol>
+    <div id="sol" class="sol" hidden></div>
+    <div class="nextrow"><button class="btn pri" id="next" type="button" hidden>Next case</button></div>
+  </section>
+
+  <aside id="tools" class="card" aria-label="Tools">
+    <div class="tabs" role="tablist">
+      <button role="tab" type="button" data-t="table" aria-selected="true">Bayes table</button>
+      <button role="tab" type="button" data-t="tree" aria-selected="false">Tree</button>
+      <button role="tab" type="button" data-t="calc" aria-selected="false">Calculator</button>
+      <button role="tab" type="button" data-t="conv" aria-selected="false">Converter</button>
+      <button role="tab" type="button" data-t="rules" aria-selected="false">Rules</button>
+    </div>
+
+    <div class="pane" id="p-table">
+      <p class="lead">You set it up: one row per hypothesis, its prior and the likelihood of the evidence. Then pick the rule that builds each column (under the table). Nothing is calculated until you choose the right rule.</p>
+      <div class="trow">
+        <label>Rows <select id="bt-n" class="tsel"><option>2</option><option>3</option><option>4</option></select></label>
+        <button class="btn sm" type="button" id="bt-check">Check setup against this case</button>
+        <button class="btn sm ghost" type="button" id="bt-clear">Clear</button>
+      </div>
+      <div class="scroll">
+        <table class="bt" id="bt">
+          <thead><tr><th>Hypothesis</th><th>Prior</th><th>Likelihood<br>P(E | row)</th><th>Joint</th><th>Posterior</th></tr></thead>
+          <tbody id="bt-body"></tbody>
+          <tfoot><tr><th>Total</th><td id="bt-ps">–</td><td class="mute small">needn’t add to 1</td><td class="out" id="bt-T">?</td><td class="out" id="bt-qs"></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="rules3">
+        <label for="bt-jop"><span>Joint column =</span><select id="bt-jop"></select></label>
+        <label for="bt-top"><span>Total, P(E) =</span><select id="bt-top"></select></label>
+        <label for="bt-pop"><span>Posterior column =</span><select id="bt-pop"></select></label>
+      </div>
+      <div id="bt-sum"></div>
+      <div class="btm" id="bt-msg" aria-live="polite"></div>
+      <div class="btm" id="bt-chk" aria-live="polite"></div>
+      <button class="btn sm" type="button" id="bt-next" hidden>Use posteriors as new priors</button>
+    </div>
+
+    <div class="pane" id="p-tree" hidden>
+      <p class="lead">Turn rates into counts. Enter the three rates, then fill in every box yourself; each box checks your arithmetic.</p>
+      <div class="frm">
+        <label>Population <select id="ft-N"><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option><option value="100000">100,000</option></select></label>
+        <label>P(H) <input id="ft-ph" class="tin" inputmode="decimal" placeholder="e.g. 2%"></label>
+        <label>P(E | H) <input id="ft-pe" class="tin" inputmode="decimal"></label>
+        <label>P(E | not H) <input id="ft-pn" class="tin" inputmode="decimal"></label>
+      </div>
+      <div class="tree" id="tree">
+        <svg id="tree-svg" aria-hidden="true"></svg>
+        <div class="node r0"><span>Everyone</span><b id="ft-root">1,000</b></div>
+        <div class="gap"></div>
+        <div class="node m1"><span>H</span><input id="ft-h" inputmode="decimal" aria-label="Count with H"></div>
+        <div class="node m2"><span>not H</span><input id="ft-nh" inputmode="decimal" aria-label="Count without H"></div>
+        <div class="gap"></div>
+        <div class="node"><span>H &amp; E</span><input id="ft-he" inputmode="decimal" aria-label="Count with H and E"></div>
+        <div class="node"><span>H &amp; not E</span><input id="ft-hne" inputmode="decimal" aria-label="Count with H and not E"></div>
+        <div class="node"><span>not H &amp; E</span><input id="ft-nhe" inputmode="decimal" aria-label="Count with not H and E"></div>
+        <div class="node"><span>not H &amp; not E</span><input id="ft-nhne" inputmode="decimal" aria-label="Count with not H and not E"></div>
+      </div>
+      <div class="frm">
+        <label>Everyone showing E <input id="ft-e" class="tin" inputmode="decimal"></label>
+        <label>P(H | E) <input id="ft-post" class="tin" inputmode="decimal" placeholder="% or fraction"></label>
+      </div>
+      <div class="btm" id="ft-msg" aria-live="polite"></div>
+    </div>
+
+    <div class="pane" id="p-calc" hidden>
+      <div class="cdisp"><input id="calc-x" aria-label="Expression" placeholder="0.9 × 0.02 ÷ (0.9 × 0.02 + 0.07 × 0.98)" autocomplete="off" spellcheck="false"><div class="cout" id="calc-out">0</div></div>
+      <div class="keys" id="keys"></div>
+      <ol class="chist" id="calc-hist"></ol>
+      <p class="mute small">Supports + − × ÷ ^ ( ) and %, plus √(x), n! and C(n, k). Press Enter or = to evaluate; click a past result to reuse it.</p>
+    </div>
+
+    <div class="pane" id="p-conv" hidden>
+      <p class="lead">Type in any box and the others follow.</p>
+      <div class="cv">
+        <label>Percent <input id="cv-p" inputmode="decimal" value="2%"></label>
+        <label>Decimal <input id="cv-d" inputmode="decimal"></label>
+        <label>1 in … <input id="cv-n" inputmode="decimal"></label>
+        <label>Odds for : against <input id="cv-o" placeholder="e.g. 1 : 49"></label>
+      </div>
+      <p class="cvout" id="cv-out"></p>
+      <p class="mute small">Odds of 1 : 49 mean 1 case for every 49 against, so the probability is 1 ÷ (1 + 49) = 2%. The odds form of Bayes: posterior odds = prior odds × likelihood ratio.</p>
+    </div>
+
+    <div class="pane" id="p-rules" hidden>
+      <div class="rule"><h3>Bayes’ rule</h3><p class="f">P(H | E) = P(E | H) × P(H) ÷ P(E)</p><p>The posterior is the share of all the ways E can happen that go through H.</p></div>
+      <div class="rule"><h3>Total probability</h3><p class="f">P(E) = Σ P(E | Hᵢ) × P(Hᵢ)</p><p>Add every route to the evidence, each weighted by how common its hypothesis is. With two: P(E) = P(E | H)P(H) + P(E | ¬H)P(¬H).</p></div>
+      <div class="rule"><h3>Complements</h3><p class="f">P(¬H) = 1 − P(H) &nbsp;·&nbsp; P(¬E | H) = 1 − P(E | H)</p><p>Priors across all hypotheses add to 1. Likelihoods across hypotheses don’t have to.</p></div>
+      <div class="rule"><h3>Test vocabulary</h3><ul><li>Sensitivity (hit rate) = P(positive | has it)</li><li>Specificity = P(negative | doesn’t have it)</li><li>False-positive rate = 1 − specificity = P(positive | doesn’t have it)</li><li>Miss rate = 1 − sensitivity = P(negative | has it)</li><li>Prevalence, or base rate = the prior</li></ul></div>
+      <div class="rule"><h3>Odds form</h3><p class="f">posterior odds = prior odds × LR</p><p>Odds = p ÷ (1 − p); probability = odds ÷ (1 + odds). The likelihood ratio is LR = P(E | H) ÷ P(E | ¬H).</p></div>
+      <div class="rule"><h3>More than one clue</h3><p>If the clues are independent once you know the truth, update one at a time (each posterior becomes the next prior), or multiply the likelihoods together and update once.</p></div>
+      <div class="rule"><h3>Natural frequencies</h3><p>Picture 1,000 (or 100,000) cases. Count how many are H and show E, and how many are not H and show E. The answer is the first count over the total.</p></div>
+      <div class="rule"><h3>Classic traps</h3><ul><li><b>Confusion of the inverse:</b> treating P(E | H) as if it were P(H | E).</li><li><b>Base-rate neglect:</b> ignoring how rare H was to begin with.</li><li><b>Forgotten false alarms:</b> leaving the ¬H route out of P(E).</li></ul></div>
+    </div>
+  </aside>
+</div></main>
+
+<section class="stats" aria-labelledby="stath"><div class="in">
+  <h2 id="stath">Your casebook</h2>
+  <div class="figs">
+    <div><b id="f-score">0</b><span>points</span></div>
+    <div><b id="f-solved">0</b><span>cases solved</span></div>
+    <div><b id="f-acc">–</b><span>right first time</span></div>
+    <div><b id="f-best">0</b><span>best streak</span></div>
+    <div><b id="f-gut">–</b><span>average gut-check miss</span></div>
+  </div>
+  <div class="cols">
+    <div><h3>By case type (right first time)</h3><div id="bytype"></div></div>
+    <div><h3>Recent cases</h3><ol id="hist"></ol></div>
+  </div>
+  <button class="btn" type="button" id="reset">Reset progress</button>
+</div></section>
+<footer><p>All scenarios and numbers are invented for practice. Progress is kept in this browser only.</p></footer>
+
+<script>
+{
+// ---------- helpers
+const $ = id => document.getElementById(id);
+const rnd = Math.random;
+const pick = a => a[Math.floor(rnd() * a.length)];
+const rint = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sum = a => a.reduce((s, x) => s + x, 0);
+const num = n => Number(n).toLocaleString('en-US');
+const dg = x => !isFinite(x) ? '–' : x === 0 ? '0' : String(+x.toPrecision(6));
+const d4 = x => !isFinite(x) ? '–' : x === 0 ? '0' : String(+x.toPrecision(4));
+const pc = x => (+(x * 100).toFixed(4)) + '%';
+const pcA = x => { const v = x * 100; return v.toFixed(v < 1 || v > 99 ? 2 : 1) + '%'; };
+const cnt = x => Math.abs(x - Math.round(x)) < 1e-6 ? num(Math.round(x)) : '≈' + num(+x.toFixed(1));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const an = w => (/^([aeiou]|X-)/i.test(w) ? 'an ' : 'a ') + w;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LET = ['A', 'B', 'C', 'D'];
+const NAMES = ['Priya', 'Tom', 'Ana', 'Kofi', 'Mei', 'Lukas', 'Sara', 'Omar', 'Ines', 'Jonah', 'Zara', 'Theo'];
+const LV = ['', 'Easy', 'Medium', 'Hard'];
+function nCr(n, k) { if (k < 0 || k > n || n % 1 || k % 1) return NaN; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
+function fact(n) { if (n < 0 || n % 1 || n > 170) return NaN; let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+function post2(pri, L, t) { const j = pri.map((x, i) => x * L[i]); return j[t] / sum(j); }
+
+// ---------- expression parser (calculator, inputs)
+function calcEval(src, ans) {
+  const s = String(src).replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/√/g, 'sqrt').replace(/\s+/g, '');
+  let i = 0;
+  const number = () => { const m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)(e[-+]?\d+)?/i); if (!m) return null; i += m[0].length; return parseFloat(m[0]); };
+  function prim() {
+    if (s[i] === '(') { i++; const v = expr(); if (s[i] !== ')') throw 'a “)” is missing'; i++; return v; }
+    const m = s.slice(i).match(/^(ans|sqrt|C|ln|exp)/i);
+    if (m) {
+      const w = m[1].toLowerCase(); i += m[1].length;
+      if (w === 'ans') return ans;
+      if (s[i] !== '(') throw 'expected “(” after ' + m[1];
+      i++; const a = expr(); let b;
+      if (s[i] === ',') { i++; b = expr(); }
+      if (s[i] !== ')') throw 'a “)” is missing'; i++;
+      if (w === 'sqrt') return Math.sqrt(a);
+      if (w === 'ln') return Math.log(a);
+      if (w === 'exp') return Math.exp(a);
+      return nCr(a, b);
+    }
+    const v = number(); if (v === null) throw (i < s.length ? 'unexpected “' + s[i] + '”' : 'the expression ends too soon'); return v;
+  }
+  function post() { let v = prim(); while (s[i] === '%' || s[i] === '!') { v = s[i] === '%' ? v / 100 : fact(v); i++; } return v; }
+  function pow() { const b = post(); if (s[i] === '^') { i++; return Math.pow(b, unary()); } return b; }
+  function unary() { if (s[i] === '-') { i++; return -unary(); } if (s[i] === '+') { i++; return unary(); } return pow(); }
+  function term() { let v = unary(); while (s[i] === '*' || s[i] === '/') { const o = s[i++]; const r = unary(); v = o === '*' ? v * r : v / r; } return v; }
+  function expr() { let v = term(); while (s[i] === '+' || s[i] === '-') { const o = s[i++]; const r = term(); v = o === '+' ? v + r : v - r; } return v; }
+  if (!s) throw 'empty';
+  const v = expr(); if (i < s.length) throw 'unexpected “' + s[i] + '”'; return v;
+}
+function clean(str) { let s = String(str || '').trim().replace(/\s+/g, ''); if (s.includes(',') && !s.includes('.') && !/C\(/i.test(s)) s = s.replace(/,/g, '.'); return s; }
+function parseProb(str) {
+  const s = clean(str); if (!s) return null;
+  const m = s.match(/^(\d*\.?\d+)(?:in|outof)(\d*\.?\d+)$/i); if (m) return +m[1] / +m[2];
+  try { const v = calcEval(s, 0); return isFinite(v) ? v : NaN; } catch (e) { return NaN; }
+}
+function parseAns(str) {
+  let s = clean(str); if (!s) return null;
+  let pct = false; if (/%$/.test(s)) { pct = true; s = s.slice(0, -1); }
+  const m = s.match(/^(\d*\.?\d+)(?:in|outof)(\d*\.?\d+)$/i); if (m) return 100 * +m[1] / +m[2];
+  if (/^\d*\.?\d+$/.test(s)) return +s;
+  let v; try { v = calcEval(s, 0); } catch (e) { return NaN; }
+  if (!isFinite(v)) return NaN;
+  return pct ? v : v * 100;
+}
+
+// ---------- state
+const KEY = 'bayes-casebook-v1';
+const S = { lvl: '1', focus: 'any', p: null, phase: 'open', hints: 0, wrong: 0, checked: false, locked: false, gut: null, fb: null, caseNo: 0, lastType: '', lastCtx: {}, score: 0, streak: 0, best: 0, solved: 0, first: 0, cases: 0, gutN: 0, gutErr: 0, byType: {}, hist: [], view: 'dots', tab: 'table', calc: { ans: 0, hist: [] } };
+function pickC(list, type) { let i; do { i = Math.floor(rnd() * list.length); } while (list.length > 1 && i === S.lastCtx[type]); S.lastCtx[type] = i; return list[i]; }
+function mk(o) {
+  o.stages = o.stages || [o.likes];
+  if (!o.likes) o.likes = o.stages.reduce((a, st) => a.map((x, i) => x * st[i]), o.stages[0].map(() => 1));
+  o.kind = o.kind || 'post';
+  o.ln = o.ln || [];
+  return o;
+}
+function prevPick(lv) {
+  if (lv === 1 || rnd() < 0.5) { const v = pick(lv === 1 ? [1, 2, 3, 4, 5, 8, 10, 12, 15, 20] : [0.5, 1, 2, 3, 4, 5, 8, 10, 15]) / 100; return [v, pc(v), false]; }
+  const N = pick([50, 80, 100, 125, 200, 250, 400, 500, 1000]); return [1 / N, '1 in ' + num(N), true];
+}
+
+// ---------- case generators
+const DIAG = [
+  ['adults at a routine screening clinic', 'person', 'people', 'a rare blood disorder', 'the disorder', 'blood test', 1],
+  ['people over 60 at an eye clinic', 'person', 'people', 'early-stage glaucoma', 'glaucoma', 'eye-pressure screen', 1],
+  ['patients at a GP surgery', 'patient', 'patients', 'a vitamin B12 deficiency', 'the deficiency', 'finger-prick test', 1],
+  ['young athletes screened before a season', 'athlete', 'athletes', 'a hidden heart condition', 'the condition', 'ECG screen', 1],
+  ['turbine blades at a routine inspection', 'blade', 'blades', 'a hairline crack', 'a crack', 'ultrasonic scan', 0],
+  ['bike frames coming off a production line', 'frame', 'frames', 'a weak weld', 'a weak weld', 'X-ray check', 0],
+  ['oak trees in a city park', 'tree', 'trees', 'a fungal infection', 'the infection', 'bark test', 0],
+  ['flats in an old apartment block', 'flat', 'flats', 'a hidden water leak', 'a leak', 'thermal-camera survey', 0],
+  ['dogs seen at a vet practice', 'dog', 'dogs', 'a thyroid condition', 'the condition', 'hormone test', 0],
+  ['laptops returned to an electronics shop', 'laptop', 'laptops', 'a faulty battery', 'a faulty battery', 'battery diagnostic', 0],
+];
+function diagHyps(prev, prevT, oneIn, it) {
+  return [
+    { name: 'Has ' + it, sym: 'D', prior: prev, pn: oneIn ? `${prevT} = ${dg(prev)}` : `${pc(prev)} have ${it}` },
+    { name: 'Doesn’t have ' + it, sym: '¬D', prior: 1 - prev, pn: `1 − ${dg(prev)}` },
+  ];
+}
+function genDiag(lv) {
+  const [grp, who, whos, cond, it, test, per] = pickC(DIAG, 'diag');
+  const rel = per ? 'who' : 'that';
+  const [prev, prevT, oneIn] = prevPick(lv);
+  const s = pick([70, 75, 80, 85, 88, 90, 92, 95, 96, 98, 99]), f = pick([1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20]);
+  const sens = s / 100, miss = (100 - s) / 100, fpr = f / 100, spec = (100 - f) / 100;
+  const useSpec = lv > 1 && rnd() < 0.55, tech = lv > 1 && rnd() < 0.5;
+  let story = `Among ${grp}, ${prevT} have ${cond}. `;
+  story += tech
+    ? `The ${test} used to check for it has a sensitivity of ${pc(sens)} and ${useSpec ? 'a specificity of ' + pc(spec) : 'a false-positive rate of ' + pc(fpr)}.`
+    : `${cap(an(test))} picks up ${it} in ${pc(sens)} of ${whos} ${rel} have it, ${useSpec ? `and correctly gives the all-clear to ${pc(spec)} of ${whos} ${rel} don’t` : `but also raises a false alarm for ${pc(fpr)} of ${whos} ${rel} don’t`}.`;
+  const q = lv === 1 ? 'pos' : pick(['pos', 'pos', 'pos', 'posN', 'neg', 'neg', 'marg']);
+  const neg = q === 'neg';
+  const likes = neg ? [miss, spec] : [sens, fpr];
+  const ln = neg
+    ? [`missed: 1 − ${pc(sens)} = ${pc(miss)}`, useSpec ? `specificity, ${pc(spec)}` : `1 − false-alarm rate = 1 − ${pc(fpr)} = ${pc(spec)}`]
+    : [`${tech ? 'sensitivity' : 'hit rate'}, ${pc(sens)}`, useSpec ? `false alarms: 1 − specificity = 1 − ${pc(spec)} = ${pc(fpr)}` : `false-alarm rate, ${pc(fpr)}`];
+  const asks = {
+    pos: `A ${who} chosen at random gets a positive result. What is the probability that this ${who} really has ${it}?`,
+    posN: `A ${who} chosen at random gets a positive result. What is the probability that it’s a false alarm, and the ${who} doesn’t have ${it}?`,
+    neg: `A ${who} chosen at random gets a negative result. What is the probability that the ${who} has ${it} anyway?`,
+    marg: `What percentage of all the ${whos} checked get a positive result?`,
+  };
+  const pri = [prev, 1 - prev], alt = [];
+  if (useSpec && !neg && q !== 'marg') alt.push([post2(pri, [sens, spec], q === 'posN' ? 1 : 0), 'It looks like you used the specificity as the false-alarm rate. Specificity is P(negative | doesn’t have it); the false-alarm rate is 1 − specificity.']);
+  if (neg) alt.push([post2(pri, [sens, spec], 0), 'For a negative result, P(E | D) is the miss rate (1 − sensitivity), not the sensitivity.'], [post2(pri, [miss, fpr], 0), 'For a negative result, P(E | ¬D) is the chance of a correct all-clear, not the false-alarm rate.']);
+  return mk({
+    title: neg ? `A negative ${test}` : q === 'marg' ? 'How many positives?' : `A positive ${test}`,
+    story, ask: asks[q], hyps: diagHyps(prev, prevT, oneIn, it), ev: neg ? 'a negative result' : 'a positive result',
+    likes, ln, target: q === 'posN' ? 1 : 0, kind: q === 'marg' ? 'marg' : 'post', alt,
+    tip: useSpec ? 'Specificity is the chance of a correct all-clear, P(negative | doesn’t have it). The false-alarm rate is 1 − specificity.' : neg ? 'For a negative result, each likelihood is the chance of a negative under that hypothesis.' : q === 'marg' ? 'Positives come from two groups: true positives and false alarms. Add both.' : '',
+  });
+}
+
+const SIG = [
+  { h: 'Spam', n: 'Legit', s: 'S', base: p => `${p} of the emails arriving in a work inbox are spam.`, like: (a, b) => `The word “prize” appears in ${a} of spam emails and in ${b} of legitimate ones.`, oE: 'An email arrives that contains “prize”.', oN: 'An email arrives that doesn’t contain “prize”.', eE: 'the email contains “prize”', eN: 'the email doesn’t contain “prize”', q: 'the email is spam', qn: 'the email is legitimate', t: 'The prize email' },
+  { h: 'Fraud', n: 'Genuine', s: 'F', base: p => `${p} of card payments at an online shop are fraudulent.`, like: (a, b) => `The shop’s fraud alert fires on ${a} of fraudulent payments and on ${b} of genuine ones.`, oE: 'A payment triggers the alert.', oN: 'A payment goes through with no alert.', eE: 'the alert fires', eN: 'no alert fires', q: 'the payment is fraudulent', qn: 'the payment is genuine', t: 'The fraud alert' },
+  { h: 'Rain', n: 'Dry', s: 'R', base: p => `It rains on ${p} of spring days in a seaside town.`, like: (a, b) => `Before days that turned out rainy, the evening forecast had said “rain” ${a} of the time; before dry days it had said “rain” ${b} of the time.`, oE: 'Tonight’s forecast says “rain” for tomorrow.', oN: 'Tonight’s forecast doesn’t say “rain” for tomorrow.', eE: 'the forecast says rain', eN: 'the forecast doesn’t say rain', q: 'it rains tomorrow', qn: 'tomorrow stays dry', t: 'Tomorrow’s forecast' },
+  { h: 'Food', n: 'Clean', s: 'F', base: p => `${p} of bags passing a border checkpoint contain undeclared food.`, like: (a, b) => `A sniffer dog sits down beside ${a} of bags with food and beside ${b} of bags without.`, oE: 'The dog sits down beside a bag.', oN: 'The dog walks past a bag without sitting.', eE: 'the dog sits', eN: 'the dog walks past', q: 'the bag contains food', qn: 'the bag is clean', t: 'The sniffer dog' },
+  { h: 'Copied', n: 'Original', s: 'C', base: p => `${p} of essays handed in on a course contain copied passages.`, like: (a, b) => `A plagiarism checker flags ${a} of essays with copied passages and ${b} of original essays.`, oE: 'An essay is flagged.', oN: 'An essay is not flagged.', eE: 'the essay is flagged', eN: 'the essay is not flagged', q: 'the essay contains copied passages', qn: 'the essay is original', t: 'The flagged essay' },
+  { h: 'Fox', n: 'No fox', s: 'X', base: p => `${p} of photos uploaded to a wildlife app show a fox.`, like: (a, b) => `The app’s image model labels ${a} of fox photos “fox”, and wrongly labels ${b} of other photos “fox”.`, oE: 'A new photo is labelled “fox”.', oN: 'A new photo is not labelled “fox”.', eE: 'the photo is labelled “fox”', eN: 'the photo isn’t labelled “fox”', q: 'the photo really shows a fox', qn: 'the photo shows no fox', t: 'Is it a fox?' },
+  { h: 'Strong', n: 'Not strong', s: 'G', base: p => `${p} of applicants for a job turn out to be strong performers.`, like: (a, b) => `Strong performers pass the screening quiz ${a} of the time; other applicants pass it ${b} of the time.`, oE: 'An applicant passes the quiz.', oN: 'An applicant fails the quiz.', eE: 'the applicant passes', eN: 'the applicant fails', q: 'the applicant will be a strong performer', qn: 'the applicant won’t be a strong performer', t: 'The screening quiz' },
+  { h: 'Hiding', n: 'Nothing to hide', s: 'L', base: p => `${p} of people interviewed at a security check are hiding something.`, like: (a, b) => `A voice-stress analyser flags ${a} of people who are hiding something and ${b} of people who aren’t.`, oE: 'The analyser flags a person.', oN: 'The analyser doesn’t flag a person.', eE: 'the analyser flags the person', eN: 'the analyser doesn’t flag the person', q: 'the person is hiding something', qn: 'the person has nothing to hide', t: 'The voice-stress test' },
+];
+function genSignal(lv) {
+  const c = pickC(SIG, 'signal');
+  const b = pick(lv === 1 ? [5, 10, 15, 20, 25, 30, 40] : [1, 2, 3, 5, 8, 10, 15, 20, 25, 30, 40]);
+  let a, f; do { a = pick([60, 65, 70, 75, 80, 85, 90, 95, 98]); f = pick([1, 2, 3, 5, 8, 10, 12, 15, 20, 25, 30]); } while (a - f < 20);
+  const q = lv === 1 ? 'EH' : pick(['EH', 'EH', 'EN', 'NH', 'NN']);
+  const sawE = q[0] === 'E', wantH = q[1] === 'H';
+  const base = b / 100, hit = a / 100, fa = f / 100;
+  return mk({
+    title: c.t, story: `${c.base(pc(base))} ${c.like(pc(hit), pc(fa))}`,
+    ask: `${sawE ? c.oE : c.oN} What is the probability that ${wantH ? c.q : c.qn}?`,
+    hyps: [{ name: c.h, sym: c.s, prior: base, pn: `base rate, ${pc(base)}` }, { name: c.n, sym: '¬' + c.s, prior: (100 - b) / 100, pn: `1 − ${dg(base)}` }],
+    ev: sawE ? c.eE : c.eN,
+    likes: sawE ? [hit, fa] : [(100 - a) / 100, (100 - f) / 100],
+    ln: sawE ? [`given, ${pc(hit)}`, `given, ${pc(fa)}`] : [`1 − ${pc(hit)} = ${pc((100 - a) / 100)}`, `1 − ${pc(fa)} = ${pc((100 - f) / 100)}`],
+    target: wantH ? 0 : 1,
+    tip: sawE ? '' : 'Here the evidence is the signal NOT showing up, so each likelihood is 1 minus the rate given.',
+  });
+}
+
+const FREQ = [
+  { h: [0.25, 0.3, 0.4, 0.5], a: [0.6, 0.95], c: [0.3, 0.75], what: 'students who sat an exam', hL: 'Went to review session', nL: 'Skipped it', eL: 'Passed', neL: 'Failed', s: 'R', oE: 'A student from this group passed.', oN: 'A student from this group failed.', eE: 'the student passed', eN: 'the student failed', q: 'they went to the review session', qn: 'they skipped the review session', t: 'The review session' },
+  { h: [0.05, 0.1, 0.15, 0.2], a: [0.8, 0.98], c: [0.02, 0.15], what: 'patients tested at a clinic', hL: 'Infected', nL: 'Not infected', eL: 'Tested positive', neL: 'Tested negative', s: 'I', oE: 'A patient from this record tested positive.', oN: 'A patient from this record tested negative.', eE: 'a positive test', eN: 'a negative test', q: 'they were infected', qn: 'they were not infected', t: 'The clinic record' },
+  { h: [0.2, 0.3, 0.4, 0.5], a: [0.06, 0.3], c: [0.02, 0.12], what: 'visitors to a shop’s website', hL: 'Saw the advert', nL: 'Didn’t see it', eL: 'Bought', neL: 'Didn’t buy', s: 'A', oE: 'A visitor made a purchase.', oN: 'A visitor left without buying.', eE: 'the visitor bought something', eN: 'the visitor didn’t buy', q: 'they had seen the advert', qn: 'they hadn’t seen the advert', t: 'Did the advert work?' },
+  { h: [0.2, 0.3, 0.4, 0.5], a: [0.7, 0.98], c: [0.01, 0.1], what: 'emails screened by a filter', hL: 'Spam', nL: 'Legitimate', eL: 'Flagged', neL: 'Not flagged', s: 'S', oE: 'An email was flagged.', oN: 'An email was not flagged.', eE: 'the email was flagged', eN: 'the email wasn’t flagged', q: 'it is spam', qn: 'it is legitimate', t: 'The filter log' },
+  { h: [0.2, 0.25, 0.3, 0.4], a: [0.05, 0.25], c: [0.02, 0.12], what: 'parts made at a plant in one week', hL: 'Night shift', nL: 'Day shift', eL: 'Failed inspection', neL: 'Passed inspection', s: 'N', oE: 'A part failed inspection.', oN: 'A part passed inspection.', eE: 'the part failed inspection', eN: 'the part passed inspection', q: 'it was made on the night shift', qn: 'it was made on the day shift', t: 'Night shift, day shift' },
+  { h: [0.4, 0.5, 0.6], a: [0.02, 0.08], c: [0.05, 0.2], what: 'hikers on a mountain trail last summer', hL: 'Wore hiking boots', nL: 'Wore trainers', eL: 'Twisted an ankle', neL: 'No injury', s: 'B', oE: 'A hiker twisted an ankle.', oN: 'A hiker finished without injury.', eE: 'a twisted ankle', eN: 'no injury', q: 'they were wearing hiking boots', qn: 'they were wearing trainers', t: 'Boots or trainers?' },
+];
+function genFreq(lv) {
+  const c = pickC(FREQ, 'freq');
+  const N = pick([400, 500, 600, 800, 1000, 1200, 1500, 2000]);
+  const nH = Math.round(N * pick(c.h)), nN = N - nH;
+  const a = rint(Math.max(1, Math.round(nH * c.a[0])), Math.max(1, Math.round(nH * c.a[1]))), b = nH - a;
+  const cc = rint(Math.max(1, Math.round(nN * c.c[0])), Math.max(1, Math.round(nN * c.c[1]))), d = nN - cc;
+  const q = lv === 1 ? 'EH' : pick(['EH', 'EH', 'EN', 'NH']);
+  const sawE = q[0] === 'E', wantH = q[1] === 'H';
+  const hide = lv > 1 ? [rint(0, 1), rint(0, 1)] : null;
+  const cell = (v, r, k) => hide && hide[r] === k ? '<td class="q">?</td>' : `<td>${num(v)}</td>`;
+  const table = `<div class="scroll"><table class="ct"><thead><tr><th></th><th>${c.eL}</th><th>${c.neL}</th><th>Total</th></tr></thead><tbody><tr><th>${c.hL}</th>${cell(a, 0, 0)}${cell(b, 0, 1)}<td>${num(nH)}</td></tr><tr><th>${c.nL}</th>${cell(cc, 1, 0)}${cell(d, 1, 1)}<td>${num(nN)}</td></tr></tbody><tfoot><tr><th>Total</th><td>${num(a + cc)}</td><td>${num(b + d)}</td><td>${num(N)}</td></tr></tfoot></table></div>`;
+  return mk({
+    title: c.t,
+    story: `<p>A record of ${num(N)} ${c.what}:</p>${table}${hide ? '<p class="small mute">Two cells are missing. Work them out from the totals.</p>' : ''}`,
+    ask: `${sawE ? c.oE : c.oN} What is the probability that ${wantH ? c.q : c.qn}?`,
+    hyps: [{ name: c.hL, sym: c.s, prior: nH / N, pn: `${num(nH)} of ${num(N)}` }, { name: c.nL, sym: '¬' + c.s, prior: nN / N, pn: `${num(nN)} of ${num(N)}` }],
+    ev: sawE ? c.eE : c.eN,
+    likes: sawE ? [a / nH, cc / nN] : [b / nH, d / nN],
+    ln: sawE ? [`${num(a)} of ${num(nH)}`, `${num(cc)} of ${num(nN)}`] : [`${num(b)} of ${num(nH)}`, `${num(d)} of ${num(nN)}`],
+    target: wantH ? 0 : 1,
+    tip: 'With counts you can skip the formula: (cases with both) ÷ (all cases with the evidence).',
+  });
+}
+
+const URN = [
+  { box: 'bag', boxes: 'bags', item: 'marble', items: 'marbles', c: ['red', 'blue'] },
+  { box: 'jar', boxes: 'jars', item: 'sweet', items: 'sweets', c: ['cherry', 'lemon'] },
+  { box: 'drawer', boxes: 'drawers', item: 'sock', items: 'socks', c: ['black', 'white'] },
+  { box: 'box', boxes: 'boxes', item: 'chocolate', items: 'chocolates', c: ['dark', 'milk'] },
+  { box: 'tin', boxes: 'tins', item: 'button', items: 'buttons', c: ['gold', 'silver'] },
+];
+const COL = { red: '#d8432f', blue: '#2f5fd0', cherry: '#b3123a', lemon: '#f2c230', black: '#23252b', white: '#f6f6f3', dark: '#4a2c1d', milk: '#c08a5b', gold: '#d4a017', silver: '#b8bec7' };
+function genUrn(lv) {
+  const c = pickC(URN, 'urn');
+  const k = lv === 1 ? 2 : pick([2, 3, 3]);
+  const mode = lv === 3 ? pick(['one', 'no', 'yes']) : 'one';
+  const ci = rint(0, 1), col = c.c[ci];
+  const lo = mode === 'no' ? 2 : 1;
+  let bx, rr;
+  for (let tries = 0; tries < 200; tries++) {
+    rr = []; bx = Array.from({ length: k }, () => { const n = rint(4, 12), x = rint(lo, n - 1); rr.push(x); return { n, r: ci ? n - x : x }; });
+    if (new Set(bx.map((b, i) => (rr[i] / b.n).toFixed(3))).size === k) break;
+  }
+  const die = lv > 1 && rnd() < 0.5;
+  const split = die ? pick(k === 2 ? [[1, 5], [2, 4], [4, 2], [5, 1]] : [[1, 2, 3], [3, 2, 1], [1, 1, 4], [2, 1, 3], [1, 3, 2], [2, 2, 2]]) : null;
+  const name = pick(NAMES);
+  let s0 = 1; const ranges = [];
+  const hyps = bx.map((b, i) => {
+    let prior, pn;
+    if (die) { const kk = split[i]; const r = kk === 1 ? `${s0}` : `${s0}–${s0 + kk - 1}`; ranges.push(r); s0 += kk; prior = kk / 6; pn = `die shows ${r}: ${kk}/6`; }
+    else { prior = 1 / k; pn = `picked at random: 1/${k}`; }
+    return { name: `${cap(c.box)} ${LET[i]}`, sym: LET[i], prior, pn };
+  });
+  const one = bx.map((b, i) => rr[i] / b.n);
+  let stages, ln;
+  if (mode === 'one') { stages = [one]; ln = bx.map((b, i) => `${rr[i]} ${col} out of ${b.n}: ${rr[i]}/${b.n}`); }
+  else if (mode === 'no') { stages = [one, bx.map((b, i) => rr[i] < 1 ? 0 : (rr[i] - 1) / (b.n - 1))]; ln = bx.map((b, i) => `${rr[i]}/${b.n} × ${Math.max(rr[i] - 1, 0)}/${b.n - 1}`); }
+  else { stages = [one, one]; ln = bx.map((b, i) => `${rr[i]}/${b.n} × ${rr[i]}/${b.n}`); }
+  const marg = lv === 2 && mode === 'one' && rnd() < 0.25;
+  const choose = die ? `${name} rolls a fair die to choose a ${c.box} (${ranges.map((r, i) => `${r} → ${LET[i]}`).join(', ')})` : `${name} picks one of the ${c.boxes} at random`;
+  const draw = marg ? ` and is about to draw one ${c.item} without looking.`
+    : mode === 'one' ? ` and draws one ${c.item} without looking. It’s ${col}.`
+      : mode === 'no' ? ` and draws two ${c.items} without looking, keeping the first one out. Both are ${col}.`
+        : ` and draws a ${c.item}, puts it back, shakes the ${c.box} and draws again. Both draws are ${col}.`;
+  const t = rint(0, k - 1);
+  const urns = `<div class="urns">${bx.map((b, i) => `<div class="urn"><b>${cap(c.box)} ${LET[i]}</b><div class="balls" aria-hidden="true">${`<i style="background:${COL[c.c[0]]}"></i>`.repeat(b.r)}${`<i style="background:${COL[c.c[1]]}"></i>`.repeat(b.n - b.r)}</div><span>${b.r} ${c.c[0]}, ${b.n - b.r} ${c.c[1]}</span></div>`).join('')}</div>`;
+  return mk({
+    title: mode === 'one' ? `The ${col} ${c.item}` : `Two ${col} ${c.items}`,
+    story: `<p>There are ${k} ${c.boxes}:</p>${urns}<p>${choose}${draw}</p>`,
+    ask: marg ? `What is the probability that the ${c.item} is ${col}?` : `What is the probability that ${mode === 'one' ? `the ${c.item} came` : 'they came'} from ${c.box} ${LET[t]}?`,
+    hyps, ev: mode === 'one' ? `a ${col} ${c.item}` : `two ${col} ${c.items}`, stages, ln, target: t, kind: marg ? 'marg' : 'post',
+    stageEv: [`first draw ${col}`, `second draw ${col}`],
+    tip: mode === 'no' ? 'Without replacement the second draw depends on the first: one fewer of that colour, and one fewer in total.' : mode === 'yes' ? 'With replacement the two draws are independent, so square the single-draw chance.' : marg ? 'Total probability: the chance of the colour from each container, weighted by the chance of picking that container.' : '',
+  });
+}
+
+const WIT = [
+  { A: 'Blue', B: 'Green', s: ['B', 'G'], base: p => `In a city, ${p} of taxis are blue and the rest are green. One night a taxi is involved in a hit-and-run.`, accS: y => `Tested under the same lighting, the only witness names a taxi’s colour correctly ${y} of the time, whichever colour it is.`, accA: (y, z) => `Tested under the same lighting, the only witness calls blue taxis blue ${y} of the time and green taxis green ${z} of the time.`, rA: 'The witness says the taxi was blue.', rB: 'The witness says the taxi was green.', qA: 'the taxi really was blue', qB: 'the taxi really was green', eA: 'the witness says “blue”', eB: 'the witness says “green”', t: 'The hit-and-run taxi' },
+  { A: 'Rare species', B: 'Common species', s: ['R', 'C'], base: p => `At a wetland reserve, ${p} of the small brown wading birds are a rare species; the rest are a common look-alike.`, accS: y => `A volunteer counter identifies these birds correctly ${y} of the time, whichever species it is.`, accA: (y, z) => `A volunteer counter identifies the rare species correctly ${y} of the time and the common one ${z} of the time.`, rA: 'The volunteer reports a rare one.', rB: 'The volunteer reports a common one.', qA: 'the bird really is the rare species', qB: 'the bird really is the common species', eA: 'reported as rare', eB: 'reported as common', t: 'A rare sighting' },
+  { A: 'Toxic', B: 'Edible', s: ['T', 'S'], base: p => `In a beech wood, ${p} of the white mushrooms are a toxic species; the rest are an edible look-alike.`, accS: y => `A forager’s field test classifies them correctly ${y} of the time.`, accA: (y, z) => `A forager’s field test spots toxic ones ${y} of the time and correctly passes edible ones ${z} of the time.`, rA: 'The test says a mushroom is toxic.', rB: 'The test says a mushroom is edible.', qA: 'the mushroom really is toxic', qB: 'the mushroom really is edible', eA: 'the test says “toxic”', eB: 'the test says “edible”', t: 'The white mushroom' },
+  { A: 'Fake', B: 'Genuine', s: ['F', 'G'], base: p => `At a flea market, ${p} of the “Roman” coins on sale are fakes.`, accS: y => `An appraiser judges real versus fake correctly ${y} of the time.`, accA: (y, z) => `An appraiser spots fakes ${y} of the time and recognises genuine coins ${z} of the time.`, rA: 'The appraiser says a coin is fake.', rB: 'The appraiser says a coin is genuine.', qA: 'the coin really is fake', qB: 'the coin really is genuine', eA: 'the appraiser says “fake”', eB: 'the appraiser says “genuine”', t: 'The Roman coin' },
+  { A: 'Valley', B: 'Coast', s: ['V', 'C'], base: p => `At a tasting, ${p} of the red wines poured come from a valley region; the rest come from the coast.`, accS: y => `A taster names the region correctly ${y} of the time.`, accA: (y, z) => `A taster names valley wines correctly ${y} of the time and coastal wines correctly ${z} of the time.`, rA: 'The taster says a wine is from the valley.', rB: 'The taster says a wine is from the coast.', qA: 'the wine really is from the valley', qB: 'the wine really is from the coast', eA: 'the taster says “valley”', eB: 'the taster says “coast”', t: 'The blind tasting' },
+];
+function genWitness(lv) {
+  const c = pickC(WIT, 'witness');
+  const p = pick([5, 10, 12, 15, 20, 25, 30, 35]), y = pick([70, 75, 80, 85, 90, 95]);
+  const asym = lv === 3 && rnd() < 0.6; let z = y;
+  if (asym) do { z = pick([60, 65, 70, 75, 80, 85, 90, 95]); } while (z === y);
+  const saysA = rnd() < 0.7;
+  const wantA = lv === 3 ? rnd() < 0.7 : true;
+  const prior = p / 100, A = c.A.toLowerCase(), B = c.B.toLowerCase();
+  return mk({
+    title: c.t,
+    story: `${c.base(pc(prior))} ${asym ? c.accA(pc(y / 100), pc(z / 100)) : c.accS(pc(y / 100))} ${saysA ? c.rA : c.rB}`,
+    ask: `What is the probability that ${wantA ? c.qA : c.qB}?`,
+    hyps: [{ name: c.A, sym: c.s[0], prior, pn: `${pc(prior)} of them` }, { name: c.B, sym: c.s[1], prior: (100 - p) / 100, pn: `1 − ${dg(prior)}` }],
+    ev: saysA ? c.eA : c.eB,
+    likes: saysA ? [y / 100, (100 - z) / 100] : [(100 - y) / 100, z / 100],
+    ln: saysA ? [`correct on ${A}: ${pc(y / 100)}`, `mistakes ${B} for ${A}: 1 − ${pc(z / 100)} = ${pc((100 - z) / 100)}`] : [`mistakes ${A} for ${B}: 1 − ${pc(y / 100)} = ${pc((100 - y) / 100)}`, `correct on ${B}: ${pc(z / 100)}`],
+    target: wantA ? 0 : 1,
+    tip: 'The accuracy figure is P(report | truth). You want P(truth | report), and how common each kind is matters.',
+  });
+}
+
+const SRC = [
+  { intro: 'A factory makes bolts on {k} machines.', nm: 'Machine', units: 'bolts', badCol: 'Faulty', from: 'was made on', oB: 'A bolt picked at random from the day’s output is faulty.', oG: 'A bolt picked at random from the day’s output is fine.', eB: 'the bolt is faulty', eG: 'the bolt is fine', mq: 'What percentage of all the bolts are faulty?', t: 'The faulty bolt' },
+  { intro: 'An online shop sends its parcels with {k} couriers.', nm: 'Courier', units: 'parcels', badCol: 'Late', from: 'was sent with', oB: 'A customer’s parcel arrives late.', oG: 'A customer’s parcel arrives on time.', eB: 'the parcel is late', eG: 'the parcel is on time', mq: 'What percentage of all parcels arrive late?', t: 'The late parcel' },
+  { intro: 'A bakery bakes its loaves in {k} ovens.', nm: 'Oven', units: 'loaves', badCol: 'Burnt', from: 'came from', oB: 'A loaf on the shelf is burnt.', oG: 'A loaf on the shelf is not burnt.', eB: 'the loaf is burnt', eG: 'the loaf is not burnt', mq: 'What percentage of all the loaves are burnt?', t: 'The burnt loaf' },
+  { intro: 'A juice maker buys its apples from {k} orchards.', nm: 'Orchard', units: 'apples', badCol: 'Bruised', from: 'came from', oB: 'An apple on the conveyor is bruised.', oG: 'An apple on the conveyor is unbruised.', eB: 'the apple is bruised', eG: 'the apple is unbruised', mq: 'What percentage of all the apples are bruised?', t: 'The bruised apple' },
+  { intro: 'Calls to a helpline are answered by {k} teams.', nm: 'Team', units: 'calls', badCol: 'Ends in complaint', from: 'was answered by', oB: 'A call ends in a complaint.', oG: 'A call ends without a complaint.', eB: 'the call ends in a complaint', eG: 'the call ends without a complaint', mq: 'What percentage of all calls end in a complaint?', t: 'The complaint call' },
+  { intro: 'A bike shop buys inner tubes from {k} suppliers.', nm: 'Supplier', units: 'tubes', badCol: 'Faulty valve', from: 'came from', oB: 'A tube turns out to have a faulty valve.', oG: 'A tube’s valve works fine.', eB: 'the valve is faulty', eG: 'the valve works', mq: 'What percentage of all the tubes have a faulty valve?', t: 'The faulty valve' },
+];
+const SH3 = [[50, 30, 20], [40, 35, 25], [45, 35, 20], [60, 25, 15], [30, 30, 40], [25, 45, 30], [50, 25, 25], [40, 40, 20], [55, 30, 15], [35, 40, 25]];
+const SH4 = [[40, 30, 20, 10], [25, 25, 25, 25], [35, 30, 20, 15], [30, 30, 25, 15], [50, 20, 20, 10]];
+function genSources(lv) {
+  const c = pickC(SRC, 'sources');
+  const k = lv === 3 && rnd() < 0.3 ? 4 : 3;
+  const shares = shuffle(pick(k === 3 ? SH3 : SH4));
+  const rates = shuffle([1, 2, 3, 4, 5, 6, 8, 10, 12, 15]).slice(0, k);
+  const q = lv === 2 ? 'bad' : pick(['bad', 'bad', 'good', 'marg']);
+  const t = rint(0, k - 1);
+  const tab = `<div class="scroll"><table class="ct"><thead><tr><th>${c.nm}</th><th>Share of ${c.units}</th><th>${c.badCol}</th></tr></thead><tbody>${shares.map((s, i) => `<tr><th>${c.nm} ${LET[i]}</th><td>${s}%</td><td>${rates[i]}%</td></tr>`).join('')}</tbody></table></div>`;
+  return mk({
+    title: c.t,
+    story: `<p>${c.intro.replace('{k}', ['', '', 'two', 'three', 'four'][k])}</p>${tab}${q === 'marg' ? '' : `<p>${q === 'good' ? c.oG : c.oB}</p>`}`,
+    ask: q === 'marg' ? c.mq : `What is the probability that it ${c.from} ${c.nm} ${LET[t]}?`,
+    hyps: shares.map((s, i) => ({ name: `${c.nm} ${LET[i]}`, sym: LET[i], prior: s / 100, pn: `share ${s}%` })),
+    ev: q === 'good' ? c.eG : c.eB,
+    likes: rates.map(r => q === 'good' ? (100 - r) / 100 : r / 100),
+    ln: rates.map(r => q === 'good' ? `1 − ${r}% = ${100 - r}%` : `${c.badCol.toLowerCase()}: ${r}%`),
+    target: t, kind: q === 'marg' ? 'marg' : 'post',
+    tip: q === 'good' ? 'The evidence is that it’s fine, so each likelihood is 1 minus the rate in the table.' : q === 'marg' ? 'Total probability: weight each rate by its share, then add.' : 'Several hypotheses work exactly like two: prior × likelihood for each, then divide by the sum.',
+  });
+}
+
+function genCoin(lv) {
+  const v = lv === 2 ? pick(['dh', 'dh', 'die']) : pick(['dh', 'w', 'w', 'die', 'bin']);
+  const N = rint(5, 20), k = rint(1, Math.max(1, Math.floor(N / 3)));
+  const name = pick(NAMES), are = k === 1 ? 'is' : 'are';
+  let story, hyps, one, likes, ln, stages, tip, n, title, die = false;
+  const coinHyps = (nm, sym) => [{ name: nm, sym, prior: k / N, pn: `${k} of ${N}` }, { name: 'Fair', sym: 'F', prior: (N - k) / N, pn: `${N - k} of ${N}` }];
+  if (v === 'die') {
+    die = true;
+    const pl = pick([[1 / 2, 'half the time', '1/2'], [1 / 3, 'a third of the time', '1/3']]);
+    n = rint(2, lv === 2 ? 3 : 4);
+    story = `A box holds ${N} dice that look identical: ${k} ${are} loaded so that a six comes up ${pl[1]}, and the rest are fair. ${name} picks one at random and rolls it ${n} times: a six every time.`;
+    hyps = coinHyps('Loaded', 'L'); one = [pl[0], 1 / 6];
+    ln = [`(${pl[2]})^${n} = ${dg(pl[0] ** n)}`, `(1/6)^${n} = ${dg((1 / 6) ** n)}`];
+    title = 'Sixes in a row';
+  } else if (v === 'dh') {
+    n = rint(lv === 2 ? 2 : 3, lv === 2 ? 4 : 6);
+    story = `A bag holds ${N} coins that look identical: ${k} ${are} double-headed and the rest are fair. ${name} pulls one out at random and flips it ${n} times. It lands heads every time.`;
+    hyps = coinHyps('Double-headed', 'B'); one = [1, 0.5];
+    ln = ['heads is certain: 1', `(1/2)^${n} = ${dg(0.5 ** n)}`];
+    title = 'Heads, heads, heads';
+  } else if (v === 'w') {
+    const p = pick([0.6, 0.7, 0.75, 0.8, 0.9]); n = rint(3, 6);
+    story = `A bag holds ${N} coins that look identical: ${k} ${are} weighted to land heads ${pc(p)} of the time and the rest are fair. ${name} pulls one out at random and flips it ${n} times. It lands heads every time.`;
+    hyps = coinHyps('Weighted', 'W'); one = [p, 0.5];
+    ln = [`${p}^${n} = ${dg(p ** n)}`, `0.5^${n} = ${dg(0.5 ** n)}`];
+    title = 'The weighted coin';
+  } else {
+    const p = pick([0.7, 0.75, 0.8]); n = rint(5, 8); const h = rint(Math.ceil(n / 2), n - 1), C = nCr(n, h), tl = n - h;
+    story = `A bag holds ${N} coins that look identical: ${k} ${are} weighted to land heads ${pc(p)} of the time and the rest are fair. ${name} pulls one out at random, flips it ${n} times and gets ${h} heads and ${tl} tail${tl > 1 ? 's' : ''}.`;
+    hyps = coinHyps('Weighted', 'W');
+    likes = [C * p ** h * (1 - p) ** tl, C * 0.5 ** n];
+    ln = [`C(${n},${h}) × ${p}^${h} × ${dg(1 - p)}^${tl} = ${dg(likes[0])}`, `C(${n},${h}) × 0.5^${n} = ${dg(likes[1])}`];
+    stages = [likes];
+    tip = `The C(${n}, ${h}) factor is the same for both coins, so it cancels. You could leave it out.`;
+    title = `${h} heads in ${n} flips`;
+  }
+  if (!stages) { stages = Array.from({ length: n }, () => one); likes = one.map(x => x ** n); tip = `Once you know which ${die ? 'die' : 'coin'} it is, the ${die ? 'rolls' : 'flips'} are independent, so ${n} in a row means multiplying: (chance each time)^${n}.`; }
+  const t = rnd() < 0.7 ? 0 : 1;
+  const sprites = `<div class="coins${die ? ' dice' : ''}" aria-hidden="true">${Array.from({ length: N }, (_, i) => `<i class="${i < k ? 'sp' : ''}"></i>`).join('')}</div>`;
+  return mk({
+    title, story: `<p>${story}</p>${sprites}<p class="small mute">Ringed: the ${k} ${hyps[0].name.toLowerCase()} ${die ? (k === 1 ? 'die' : 'dice') : (k === 1 ? 'coin' : 'coins')}. You can’t tell them apart by looking.</p>`,
+    ask: `What is the probability that the ${die ? 'die' : 'coin'} is ${t === 0 ? hyps[0].name.toLowerCase() : 'fair'}?`,
+    hyps, ev: v === 'bin' ? 'the heads-and-tails pattern seen' : `${n} ${die ? 'sixes' : 'heads'} in a row`, likes, ln, stages, target: t, tip,
+  });
+}
+
+function genRepeat() {
+  const [grp, who, whos, cond, it, test, per] = pickC(DIAG, 'repeat');
+  const rel = per ? 'who' : 'that';
+  const [prev, prevT, oneIn] = prevPick(3);
+  const mode = pick(['same', 'diff', 'diffneg']);
+  const s1 = pick([80, 85, 90, 95]), f1 = pick([3, 5, 8, 10, 15]);
+  let story = `Among ${grp}, ${prevT} have ${cond}. `, stages, stageEv, title;
+  if (mode === 'same') {
+    story += `${cap(an(test))} picks up ${it} in ${s1}% of ${whos} ${rel} have it and raises a false alarm for ${f1}% of ${whos} ${rel} don’t. A ${who} tests positive, so the ${test} is repeated, and it’s positive again.`;
+    stages = [[s1 / 100, f1 / 100], [s1 / 100, f1 / 100]]; stageEv = ['first test positive', 'second test positive']; title = 'Positive twice';
+  } else {
+    const s2 = pick([90, 95, 98, 99]), f2 = pick([0.5, 1, 2, 3]), neg = mode === 'diffneg';
+    story += `A quick ${test} picks up ${it} in ${s1}% of ${whos} ${rel} have it, with a false-alarm rate of ${f1}%. Any positive gets a slower follow-up check that picks up ${it} ${s2}% of the time, with a false-alarm rate of ${f2}%. A ${who} tests positive on the quick test, then ${neg ? 'negative' : 'positive'} on the follow-up.`;
+    stages = [[s1 / 100, f1 / 100], neg ? [(100 - s2) / 100, (100 - f2) / 100] : [s2 / 100, f2 / 100]];
+    stageEv = ['quick test positive', `follow-up ${neg ? 'negative' : 'positive'}`]; title = neg ? 'Positive, then negative' : 'Positive, then positive';
+  }
+  story += ` Assume the results are independent once you know whether the ${who} has ${it}.`;
+  const likes = [0, 1].map(i => stages[0][i] * stages[1][i]);
+  return mk({
+    title, story, ask: `What is the probability that the ${who} has ${it}?`,
+    hyps: diagHyps(prev, prevT, oneIn, it), ev: `${stageEv[0]}, then ${stageEv[1]}`, stages, stageEv, likes, seq: true,
+    ln: [0, 1].map(i => `${dg(stages[0][i])} × ${dg(stages[1][i])} = ${dg(likes[i])}`), target: 0,
+    tip: 'Update twice: the posterior after the first result becomes the prior for the second. (Multiplying the likelihoods and updating once gives the same answer.)',
+  });
+}
+
+const ODD = [
+  { who: 'Detectives', q: 'a suspect was at the scene of a burglary', aq: 'the suspect was at the scene', nq: 'the suspect was not at the scene', h: 'At the scene', n: 'Not there', s: 'H', ev: L => `A fibre found at the scene matches the suspect’s coat. A forensic expert says a match like this is ${L} times as likely if the suspect was there as if they weren’t.`, t: 'The matching fibre' },
+  { who: 'A geologist', q: 'there is oil under a site', aq: 'there is oil under the site', nq: 'there is no oil under the site', h: 'Oil', n: 'No oil', s: 'O', ev: L => `A seismic survey then shows a pattern that is ${L} times as likely over oil as over dry rock.`, t: 'The seismic survey' },
+  { who: 'An archaeologist', q: 'a field hides the remains of a Roman villa', aq: 'the field hides a villa', nq: 'the field hides no villa', h: 'Villa', n: 'No villa', s: 'V', ev: L => `Aerial photos show crop marks that are ${L} times as likely over buried walls as over plain soil.`, t: 'Crop marks' },
+  { who: 'A doctor', q: 'a patient has a particular condition', aq: 'the patient has the condition', nq: 'the patient does not have the condition', h: 'Condition', n: 'No condition', s: 'C', ev: L => `A scan finding has a likelihood ratio of ${L}: it is ${L} times as common in people with the condition as in people without it.`, t: 'The scan finding' },
+  { who: 'An investigator', q: 'a data leak came from an insider', aq: 'the leak came from an insider', nq: 'the leak came from outside', h: 'Insider', n: 'Outsider', s: 'I', ev: L => `The leaked file contains internal formatting that is ${L} times as likely in an insider leak as in an outside hack.`, t: 'The leaked file' },
+  { who: 'A mechanic', q: 'a car’s rattle comes from a loose heat shield', aq: 'the heat shield is loose', nq: 'something else is causing the rattle', h: 'Heat shield', n: 'Other cause', s: 'S', ev: L => `The rattle gets louder over bumps, which is ${L} times as likely with a loose heat shield as with any other cause.`, t: 'The rattle' },
+];
+function genOdds() {
+  const c = pickC(ODD, 'odds');
+  let prior, P, pn;
+  if (rnd() < 0.4) { const [a, b] = pick([[1, 4], [1, 9], [1, 19], [1, 3], [1, 49], [1, 99], [2, 3], [1, 24]]); prior = a / (a + b); P = `odds of ${a} to ${b}`; pn = `odds ${a} : ${b}, so ${a} ÷ (${a} + ${b})`; }
+  else { const v = pick([1, 2, 4, 5, 10, 20, 25, 30, 40]); prior = v / 100; P = `a ${v}% chance`; pn = `given, ${v}%`; }
+  const L1 = pick([2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 40, 50]);
+  let story = `${c.who} give${/s$/.test(c.who) ? '' : 's'} ${P} that ${c.q}. ${c.ev(L1)}`;
+  const stages = [[L1, 1]], stageEv = ['first clue'];
+  if (rnd() < 0.5) {
+    const L2 = pick([2, 3, 4, 5, 8, 10]), fav = rnd() < 0.5;
+    story += ` A second, independent clue is ${L2} times as likely if ${fav ? c.nq : c.aq} as if ${fav ? c.aq : c.nq}.`;
+    stages.push(fav ? [1, L2] : [L2, 1]); stageEv.push('second clue');
+  }
+  const likes = [0, 1].map(i => stages.reduce((a, st) => a * st[i], 1));
+  return mk({
+    title: c.t, story, ask: `What is the probability now that ${c.aq}?`,
+    hyps: [{ name: c.h, sym: c.s, prior, pn }, { name: c.n, sym: '¬' + c.s, prior: 1 - prior, pn: `1 − ${dg(prior)}` }],
+    ev: stages.length > 1 ? 'both clues' : 'the clue', stages, stageEv, likes, rel: true,
+    ln: [stages.map(s => s[0]).join(' × ') + ' (relative weight)', stages.map(s => s[1]).join(' × ') + ' (relative weight)'],
+    target: 0,
+    tip: 'Only the ratio of the likelihoods matters here. Odds form: posterior odds = prior odds × likelihood ratio, then probability = odds ÷ (1 + odds).',
+  });
+}
+
+const TYPES = {
+  diag: { name: 'Medical and screening tests', min: 1, gen: genDiag },
+  signal: { name: 'Alarms, filters and forecasts', min: 1, gen: genSignal },
+  freq: { name: 'Count tables', min: 1, gen: genFreq },
+  urn: { name: 'Bags and draws', min: 1, gen: genUrn },
+  witness: { name: 'Witness reliability', min: 2, gen: genWitness },
+  sources: { name: 'Several sources', min: 2, gen: genSources },
+  coin: { name: 'Coins and dice', min: 2, gen: genCoin },
+  repeat: { name: 'Repeated tests', min: 3, gen: genRepeat },
+  odds: { name: 'Odds and likelihood ratios', min: 3, gen: genOdds },
+};
+function makeCase() {
+  let lv = +S.lvl || rint(1, 3), t;
+  if (S.focus !== 'any' && TYPES[S.focus]) t = S.focus;
+  else { const pool = Object.keys(TYPES).filter(k => TYPES[k].min <= lv && k !== S.lastType); t = pick(pool); }
+  lv = Math.max(lv, TYPES[t].min);
+  const p = TYPES[t].gen(lv);
+  p.type = t; p.level = lv; S.lastType = t;
+  return p;
+}
+function stepTable(pri, L) { const j = pri.map((x, i) => x * L[i]), T = sum(j); return { pri, L, j, T, post: j.map(x => x / T) }; }
+function solveP(p) {
+  const st = []; let pri = p.hyps.map(h => h.prior);
+  for (const L of p.stages) { const r = stepTable(pri, L); st.push(r); pri = r.post; }
+  const r = stepTable(p.hyps.map(h => h.prior), p.likes);
+  r.st = st; r.ans = p.kind === 'marg' ? r.T : r.post[p.target];
+  return r;
+}
+
+// ---------- hints, solution, diagnosis
+const setupList = p => `<ul class="setup">${p.hyps.map(h => `<li>P(${h.sym}) = ${dg(h.prior)}${h.pn ? ` <span>${h.pn}</span>` : ''}</li>`).join('')}${p.hyps.map((h, i) => `<li>P(E | ${h.sym}) = ${dg(p.likes[i])}${p.ln[i] ? ` <span>${p.ln[i]}</span>` : ''}</li>`).join('')}</ul>`;
+function hintList(p) {
+  const H = p.hyps, t = p.target, s = solveP(p);
+  const want = p.kind === 'marg' ? 'P(E)' : `P(${H[t].sym} | E)`;
+  const h1 = `<b>Name the pieces.</b> Hypotheses: ${H.map(h => `<b>${h.sym}</b> = ${h.name}`).join('; ')}. Evidence <b>E</b> = ${p.ev}. You want <b>${want}</b>.${p.tip ? ' ' + p.tip : ''}`;
+  const h2 = `<b>Priors and likelihoods.</b>${setupList(p)}`;
+  const terms = H.map((h, i) => `${dg(p.likes[i])} × ${dg(h.prior)}`);
+  let h3;
+  if (p.rel) {
+    const o = H[0].prior / H[1].prior, lr = p.likes[0] / p.likes[1];
+    h3 = `<b>Plug in, odds form.</b> Prior odds = ${dg(H[0].prior)} ÷ ${dg(H[1].prior)} = ${d4(o)}. Likelihood ratio = ${dg(lr)}. Posterior odds = ${d4(o)} × ${dg(lr)}. Then probability = odds ÷ (1 + odds).`;
+  } else if (p.kind === 'marg') h3 = `<b>Plug in.</b> P(E) = ${terms.join(' + ')}`;
+  else if (p.seq) {
+    const a = s.st[0];
+    h3 = `<b>Update twice.</b> First update: P(${H[t].sym}) = ${d4(a.j[t])} ÷ ${d4(a.T)} = ${d4(a.post[t])}. Now use the new priors (${H.map((h, i) => `${h.sym}: ${d4(a.post[i])}`).join(', ')}) with the second result’s likelihoods (${p.stages[1].map(x => `${dg(x)}`).join(' and ')}).`;
+  } else h3 = `<b>Plug in.</b> P(${H[t].sym} | E) = (${terms[t]}) ÷ (${terms.join(' + ')})`;
+  return [h1, h2, h3];
+}
+const tbl = (H, r, rel) => `<div class="scroll"><table class="bt sol"><thead><tr><th>Hypothesis</th><th>Prior</th><th>Likelihood</th><th>Prior × likelihood</th><th>Posterior</th></tr></thead><tbody>${H.map((x, i) => `<tr><th><i class="sw" style="background:var(--h${i})"></i>${x.sym} · ${x.name}</th><td>${d4(r.pri[i])}</td><td>${dg(r.L[i])}</td><td>${d4(r.j[i])}</td><td>${d4(r.post[i])}</td></tr>`).join('')}</tbody><tfoot><tr><th>Total</th><td>1</td><td></td><td>${d4(r.T)}${rel ? ' <small class="mute">(relative)</small>' : ''}</td><td>1</td></tr></tfoot></table></div>`;
+function natFreq(p, s) {
+  if (p.rel) return '';
+  const vals = [...s.pri, ...s.j].filter(x => x > 0);
+  let M = 100; while (M * Math.min(...vals) < 10 && M < 1e7) M *= 10;
+  const parts = p.hyps.map((h, i) => `${cnt(M * h.prior)} are ${h.sym}, and ${cnt(M * s.j[i])} of those show E`).join('; ');
+  const e = M * s.T;
+  if (p.kind === 'marg') return `Picture ${num(M)} cases: ${parts}. That’s ${cnt(e)} showing E out of ${num(M)}, or ${pcA(s.ans)}.`;
+  const k = M * s.j[p.target];
+  return `Picture ${num(M)} cases: ${parts}. So ${cnt(e)} show E, and ${cnt(k)} of them are ${p.hyps[p.target].sym}: ${cnt(k)} ÷ ${cnt(e)} = ${pcA(s.ans)}.`;
+}
+function solHTML() {
+  const p = S.p, s = solveP(p), H = p.hyps, t = p.target;
+  let h = `<h3>Worked solution</h3><p><b>Pieces.</b> ${H.map(x => `<b>${x.sym}</b> = ${x.name}`).join('; ')}. <b>E</b> = ${p.ev}.</p>${setupList(p)}`;
+  if (p.seq) s.st.forEach((r, k) => { h += `<p class="cap">Update ${k + 1}: ${p.stageEv[k]}${k ? ' (the last posterior is now the prior)' : ''}</p>${tbl(H, r)}`; });
+  else h += tbl(H, s, p.rel);
+  const last = p.seq ? s.st[s.st.length - 1] : s;
+  if (p.kind === 'marg') h += `<p class="eq">P(E) = ${s.j.map(d4).join(' + ')} = <b>${d4(s.T)}</b>, or <b>${pcA(s.ans)}</b></p>`;
+  else h += `<p class="eq">P(${H[t].sym} | E) = ${d4(last.j[t])} ÷ ${d4(last.T)} = <b>${d4(s.ans)}</b>, or <b>${pcA(s.ans)}</b></p>`;
+  if (H.length === 2 && p.kind !== 'marg' && s.L.every(x => x > 0)) {
+    const o = H[t].prior / H[1 - t].prior, lr = s.L[t] / s.L[1 - t], q = o * lr;
+    h += `<p><b>${p.rel ? 'Odds form' : 'Odds check'}.</b> Prior odds ${d4(o)} × likelihood ratio ${d4(lr)} = posterior odds ${d4(q)}; then ${d4(q)} ÷ (1 + ${d4(q)}) = ${pcA(s.ans)}.</p>`;
+  }
+  const nf = natFreq(p, s); if (nf) h += `<p><b>In counts.</b> ${nf}</p>`;
+  if (p.tip) h += `<p class="tip">${p.tip}</p>`;
+  return h;
+}
+function diagnose(u, s) {
+  const p = S.p, t = p.target, L = p.likes, pri = s.pri;
+  const near = v => isFinite(v) && Math.abs(u - v) <= Math.max(0.0015, 0.012 * Math.abs(v)) && Math.abs(v - s.ans) > 0.002;
+  if (isFinite(s.ans) && Math.abs(u * 100 - s.ans) <= Math.max(0.0015, 0.012 * s.ans)) return 'It looks like you typed a probability as a decimal. This box takes a percentage, so multiply by 100.';
+  const C = [];
+  if (p.kind === 'marg') {
+    C.push([L[0], 'That’s only the rate within one group. The evidence can come from every group, so add them all, each weighted by its prior.'],
+      [s.j[0], 'That counts only one route to the evidence. Add the contribution from every hypothesis.'],
+      [sum(L) / L.length, 'Averaging the rates ignores how big each group is. Weight each rate by its prior, then add.']);
+  } else {
+    const sym = p.hyps[t].sym;
+    if (p.seq) C.push([s.st[0].post[t], 'That’s the answer after the first result only. Use it as the new prior and update again with the second.']);
+    if (!p.rel) C.push([L[t], `That’s P(E | ${sym}), how often the evidence turns up when ${sym} is true. You need the reverse, P(${sym} | E). Mixing them up is called the confusion of the inverse.`]);
+    C.push([pri[t], 'That’s the prior: your answer hasn’t used the evidence yet.']);
+    if (!p.rel) C.push([s.j[t], `That’s P(${sym} and E). Divide it by the total chance of the evidence, P(E).`]);
+    C.push([L[t] / sum(L), 'That treats every hypothesis as equally likely before the evidence: base-rate neglect. Weight each likelihood by its prior.']);
+    C.push([1 - s.ans, 'That’s the probability of the opposite. Re-read which hypothesis the question asks about.']);
+    if (p.rel) { const o = s.ans / (1 - s.ans); C.push([o, 'That looks like the posterior odds. Convert: probability = odds ÷ (1 + odds).'], [o / 100, 'That looks like the posterior odds. Convert: probability = odds ÷ (1 + odds).']); }
+  }
+  (p.alt || []).forEach(a => C.push(a));
+  for (const [v, msg] of C) if (near(v)) return msg;
+  return 'Try again, or take a hint. Check that each likelihood is the chance of the evidence you actually saw.';
+}
+
+// ---------- case flow
+function newCase() {
+  S.p = makeCase(); S.caseNo++;
+  Object.assign(S, { phase: 'open', hints: 0, wrong: 0, checked: false, locked: false, gut: null, fb: null, revealArm: false });
+  $('ans').value = ''; $('gut').value = 50; $('aread').textContent = 'A percentage, to at least one decimal place. A fraction like 18/88 works too.';
+  for (let i = 0; i < 4; i++) { const pe = $('bt-p' + i); if (pe) { pe.value = ''; $('bt-k' + i).value = ''; } }
+  ['ft-ph', 'ft-pe', 'ft-pn', 'ft-h', 'ft-nh', 'ft-he', 'ft-hne', 'ft-nhe', 'ft-nhne', 'ft-e', 'ft-post'].forEach(id => $(id).value = '');
+  $('bt-chk').innerHTML = '';
+  btCalc(); ftCalc();
+  renderAll(); save();
+}
+function check() {
+  if (S.phase !== 'open') return;
+  const u = parseAns($('ans').value);
+  S.locked = true;
+  if (u == null) { S.fb = { c: 'info', h: 'Type your answer as a percentage, for example 12.5.' }; return renderCase(); }
+  if (!isFinite(u)) { S.fb = { c: 'bad', h: 'I couldn’t read that. Try a percentage like 12.5, or a fraction like 18/88.' }; return renderCase(); }
+  const s = solveP(S.p), t = s.ans * 100, d = Math.abs(u - t), m = Math.min(t, 100 - t);
+  const abs = (t < 1 || t > 99) ? 0.006 : 0.06;
+  if (d <= Math.max(abs, 0.01 * m)) return finish(true, u);
+  if (d <= Math.max(abs * 3, 0.05 * m)) { S.fb = { c: 'info', h: '<b>Very close.</b> That looks like rounding. Keep more decimal places in your working and round only at the end.' }; save(); return renderCase(); }
+  S.wrong++; S.streak = 0;
+  S.fb = { c: 'bad', h: `<b>Not quite.</b> ${diagnose(u / 100, s)}` };
+  renderCase(); renderStats(); save();
+}
+function finish(ok, u) {
+  const p = S.p, s = solveP(p);
+  S.phase = 'done';
+  const first = ok && S.wrong === 0;
+  let pts = 0;
+  if (ok) {
+    let m = 1 - 0.25 * S.hints - (S.checked ? 0.15 : 0); if (S.wrong) m *= 0.5;
+    pts = Math.max(1, Math.round(p.level * 10 * m));
+    if (first) { S.streak++; pts += Math.min(S.streak - 1, 5) * 2; }
+  } else S.streak = 0;
+  S.best = Math.max(S.best, S.streak);
+  S.score += pts; S.cases++; if (ok) S.solved++; if (first) S.first++;
+  const b = S.byType[p.type] || (S.byType[p.type] = { n: 0, ok: 0 }); b.n++; if (first) b.ok++;
+  let gl = '';
+  if (S.gut != null) {
+    const miss = Math.abs(S.gut - s.ans * 100); S.gutN++; S.gutErr += miss;
+    gl = `<br>Your gut said ${S.gut}%. ${miss < 5 ? 'A sharp instinct.' : `That was ${miss.toFixed(0)} points ${S.gut > s.ans * 100 ? 'too high' : 'too low'}.`}`;
+    if (S.gut - s.ans * 100 > 20 && p.kind !== 'marg' && p.hyps[p.target].prior < 0.3) gl += ' Instinct usually under-weights how rare the hypothesis was to start with.';
+  }
+  S.hist.unshift({ t: p.title, u: u == null ? '' : (+u.toFixed(3)) + '%', a: pcA(s.ans), ok: first, rev: !ok });
+  S.hist = S.hist.slice(0, 10);
+  S.fb = ok
+    ? { c: 'ok', h: `<b>Solved${first ? ' first time' : ''}.</b> +${pts} points${first && S.streak > 1 ? ` · streak ${S.streak}` : ''}. The answer is <b>${pcA(s.ans)}</b>.${gl}` }
+    : { c: 'info', h: `The answer is <b>${pcA(s.ans)}</b>. Here’s the full working.${gl}` };
+  renderAll(); save();
+  $('next').focus({ preventScroll: true });
+}
+
+// ---------- rendering
+function renderCase() {
+  const p = S.p; if (!p) return;
+  const open = S.phase === 'open';
+  $('cno').textContent = 'Case ' + S.caseNo;
+  $('ctype').textContent = TYPES[p.type].name;
+  $('clvl').textContent = `${LV[p.level]} · ${p.level * 10} points`;
+  $('ctitle').textContent = p.title;
+  $('story').innerHTML = p.story.startsWith('<') ? p.story : `<p>${p.story}</p>`;
+  $('ask').textContent = p.ask;
+  $('gut').disabled = !open || S.locked || S.hints > 0;
+  $('gutv').textContent = S.gut == null ? '–' : S.gut + '%';
+  $('ans').disabled = !open; $('go').disabled = !open;
+  $('hint').disabled = !open || S.hints >= 3;
+  $('hint').textContent = S.hints >= 3 ? 'No hints left' : `Hint (${3 - S.hints} left)`;
+  $('reveal').disabled = !open;
+  $('reveal').textContent = S.revealArm ? 'Sure? Show it' : 'Show solution';
+  $('skip').hidden = !open;
+  $('next').hidden = open;
+  $('fb').innerHTML = S.fb ? `<div class="msg ${S.fb.c}">${S.fb.h}</div>` : '';
+  $('hints').innerHTML = hintList(p).slice(0, S.hints).map(h => `<li>${h}</li>`).join('');
+  $('sol').hidden = open;
+  $('sol').innerHTML = open ? '' : solHTML();
+  drawViz(true);
+}
+function lrRound(arr, total) {
+  const fl = arr.map(Math.floor); let rem = total - sum(fl);
+  const order = arr.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]);
+  for (let k = 0; k < order.length && rem > 0; k++, rem--) fl[order[k][1]]++;
+  return fl;
+}
+let vizW = 0;
+function drawViz(force) {
+  const svg = $('viz'), p = S.p; if (!p) return;
+  const W = Math.round(svg.clientWidth || 320);
+  if (!force && W === vizW) return; vizW = W;
+  const done = S.phase === 'done', s = done ? solveP(p) : null;
+  $('vt-dots').classList.toggle('on', S.view === 'dots'); $('vt-area').classList.toggle('on', S.view === 'area');
+  const Ln = s ? (p.rel ? s.L.map(x => x / Math.max(...s.L)) : s.L) : null;
+  const sw = i => `<i class="sw" style="background:var(--h${i})"></i>`;
+  if (S.view === 'area') {
+    const H = Math.round(Math.min(W * 0.72, 300)), top = 22, h = H - top;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+    if (!done) {
+      svg.innerHTML = `<rect x="1" y="${top}" width="${W - 2}" height="${h - 1}" fill="none" stroke="#5a6078" stroke-dasharray="5 5" rx="4"/><text x="${W / 2}" y="${top + h / 2}" fill="#9aa0b4" text-anchor="middle" font-size="14">?</text>`;
+      $('vcap').textContent = 'The area picture appears once the case is closed: column width will be the prior, shaded height the likelihood.';
+      return;
+    }
+    let x = 0, out = '';
+    p.hyps.forEach((hy, i) => {
+      const w = W * hy.prior, sh = h * Ln[i];
+      out += `<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="var(--h${i})" opacity=".18"/><rect x="${x}" y="${top + h - sh}" width="${w}" height="${sh}" fill="var(--h${i})"/>`;
+      if (w > 22) out += `<text x="${x + w / 2}" y="15" fill="#e7e9f1" text-anchor="middle" font-size="13" font-weight="600">${hy.sym}</text>`;
+      if (i) out += `<line x1="${x}" x2="${x}" y1="${top}" y2="${H}" stroke="#0b0d13" stroke-width="1.5"/>`;
+      x += w;
+    });
+    svg.innerHTML = out;
+    const slim = p.hyps.filter(hy => W * hy.prior <= 22).map(hy => hy.sym);
+    $('vcap').innerHTML = `Width = prior, shaded height = likelihood, so each shaded block is prior × likelihood. ${p.kind === 'marg' ? `All shaded area together is P(E) = ${pcA(s.ans)}.` : `The posterior is the ${sw(p.target)}${p.hyps[p.target].sym} block’s share of all shaded area: ${pcA(s.ans)}.`}${slim.length ? ` (${slim.join(', ')} ${slim.length > 1 ? 'are slivers' : 'is a sliver'} at this width.)` : ''}`;
+    return;
+  }
+  const cols = W > 440 ? 50 : 40, rows = 1000 / cols, g = W / cols, r = g * 0.36, H = Math.round(g * rows);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+  const fills = [];
+  let cE = 0, cT = 0;
+  if (!done) for (let k = 0; k < 1000; k++) fills.push(['var(--dot)', 1]);
+  else {
+    const vals = [];
+    p.hyps.forEach((hy, i) => vals.push([i, 1, hy.prior * Ln[i]]));
+    p.hyps.forEach((hy, i) => vals.push([i, 0, hy.prior * (1 - Ln[i])]));
+    const tot = sum(vals.map(v => v[2]));
+    const counts = lrRound(vals.map(v => v[2] / tot * 1000), 1000);
+    vals.forEach((v, k) => { for (let c = 0; c < counts[k]; c++) fills.push([`var(--h${v[0]})`, v[1] ? 1 : 0.2]); if (v[1]) { cE += counts[k]; if (v[0] === p.target) cT += counts[k]; } });
+  }
+  svg.innerHTML = fills.map((f, k) => `<circle cx="${((k % cols) + 0.5) * g}" cy="${(Math.floor(k / cols) + 0.5) * g}" r="${r}" fill="${f[0]}"${f[1] < 1 ? ` opacity="${f[1]}"` : ''}/>`).join('');
+  if (!done) { $('vcap').textContent = '1,000 cases, identities hidden. Solve the case (or show the solution) to see who’s who.'; return; }
+  const who = p.hyps.map((hy, i) => `${sw(i)}${hy.sym}`).join(' ');
+  $('vcap').innerHTML = `Each dot is one of 1,000 cases, coloured by hypothesis (${who}). Bright dots show the evidence: about ${num(cE)}. ` +
+    (p.kind === 'marg' ? `That’s P(E) ≈ ${pcA(s.ans)}.` : `About ${num(cT)} of those are ${sw(p.target)}${p.hyps[p.target].sym}, which is where ${pcA(s.ans)} comes from.`) +
+    (p.rel ? ' Likelihoods here are relative, so the bright-dot count is scaled; the split among bright dots is exact.' : '');
+}
+function renderStats() {
+  $('sc').textContent = num(S.score); $('st').textContent = S.streak;
+  $('f-score').textContent = num(S.score); $('f-solved').textContent = num(S.solved);
+  $('f-acc').textContent = S.cases ? Math.round(100 * S.first / S.cases) + '%' : '–';
+  $('f-best').textContent = S.best;
+  $('f-gut').textContent = S.gutN ? (S.gutErr / S.gutN).toFixed(1) + ' pts' : '–';
+  $('bytype').innerHTML = Object.keys(TYPES).map(k => { const b = S.byType[k]; const w = b ? Math.round(100 * b.ok / b.n) : 0; return `<div class="tb"><span>${TYPES[k].name}</span><div class="bar"><i style="width:${w}%"></i></div><em>${b ? `${b.ok}/${b.n}` : 'not tried'}</em></div>`; }).join('');
+  $('hist').innerHTML = S.hist.length ? S.hist.map(h => `<li class="${h.ok ? 'ok' : h.rev ? 'rev' : 'meh'}"><b>${esc(h.t)}</b><span>${h.rev ? 'solution shown' : h.ok ? 'right first time' : 'solved after a miss'}${h.u ? ` · you said ${esc(h.u)}` : ''} · answer ${esc(h.a)}</span></li>`).join('') : '<li><span>Solved cases will appear here.</span></li>';
+}
+function renderAll() {
+  $('lvl').value = S.lvl; $('focus').value = S.focus;
+  renderCase(); renderStats(); setTab(S.tab, true);
+}
+
+// ---------- Bayes table tool
+const OPS = {
+  j: [['', 'Pick a rule…'], ['ppl', 'Prior + likelihood'], ['l', 'Likelihood alone'], ['pxl', 'Prior × likelihood'], ['ldp', 'Likelihood ÷ prior'], ['pom', 'Prior × (1 − likelihood)'], ['pdl', 'Prior ÷ likelihood']],
+  t: [['', 'Pick a rule…'], ['suml', 'Add up the likelihoods'], ['sumj', 'Add up the joints'], ['sump', 'Add up the priors'], ['prodj', 'Multiply the joints'], ['maxj', 'Take the biggest joint']],
+  q: [['', 'Pick a rule…'], ['l', 'Likelihood alone'], ['ldt', 'Likelihood ÷ total'], ['j', 'Joint as it is'], ['tdj', 'Total ÷ joint'], ['jdt', 'Joint ÷ total'], ['jdp', 'Joint ÷ prior']],
+};
+const WHY = {
+  j: { ppl: 'Joint: adding can’t give “both happen”, and it can even go above 1. Picture 1,000 cases: prior × 1,000 of them have this hypothesis, and a fraction P(E | row) of those show the evidence.', l: 'Joint: the likelihood alone ignores how common each hypothesis is to begin with. That’s base-rate neglect.', ldp: 'Joint: dividing by the prior doesn’t produce “hypothesis and evidence”. You want a fraction (the likelihood) of a group (the prior).', pdl: 'Joint: prior ÷ likelihood isn’t the probability of anything. To take a fraction of a group, multiply.', pom: 'Joint: 1 − likelihood is the chance the evidence does NOT appear. You want the cases where it does.' },
+  t: { suml: 'Total: the likelihoods come from different worlds, one per hypothesis, so adding them isn’t P(E) (they can add up to more than 1). Weight each by its prior first; that’s what the joint column is for.', sump: 'Total: the priors always add to 1. You need the total chance of seeing the evidence.', prodj: 'Total: multiplying would mean the evidence arrives through every hypothesis at once. The hypotheses are separate routes to E, so add them (the law of total probability).', maxj: 'Total: E can arrive through any hypothesis. Add every route, not just the biggest.' },
+  q: { l: 'Posterior: that’s P(E | H), not P(H | E). Mixing them up is the confusion of the inverse.', ldt: 'Posterior: close, but the top line must be weighted by the prior too. Use the joint.', j: 'Posterior: right shape, wrong scale. These don’t add to 1, so rescale each by the total chance of the evidence.', tdj: 'Posterior: upside down. A probability can’t be above 1; it’s part over whole, joint over total.', jdp: 'Posterior: joint ÷ prior just gives back the likelihood. You’re conditioning on the evidence, so divide by P(E).' },
+};
+const RIGHT = { j: 'Joint = prior × likelihood: the share of all cases where this hypothesis is true and the evidence shows up.', t: 'P(E) = the sum of the joints: every route by which the evidence can appear (the law of total probability).', q: 'Posterior = joint ÷ P(E): among the cases showing the evidence, the share that belong to this hypothesis.' };
+const BT = { Q: null };
+function fillSel(id, list) { $(id).innerHTML = list.map(([v, l]) => `<option value="${v}">${l}</option>`).join(''); }
+function btRows(n) {
+  const keep = []; for (let i = 0; i < 4; i++) { const l = $('bt-l' + i); if (l) keep.push([l.value, $('bt-p' + i).value, $('bt-k' + i).value]); }
+  const defs = ['H', 'not H', 'A', 'B', 'C', 'D'], def = n === 2 ? ['H', 'not H'] : LET;
+  $('bt-body').innerHTML = Array.from({ length: n }, (_, i) => `<tr><td><input id="bt-l${i}" maxlength="24" aria-label="Name of hypothesis ${i + 1}"></td><td><input id="bt-p${i}" inputmode="decimal"${i ? '' : ' placeholder="e.g. 2%"'} aria-label="Prior for row ${i + 1}"></td><td><input id="bt-k${i}" inputmode="decimal"${i ? '' : ' placeholder="e.g. 0.9"'} aria-label="Likelihood for row ${i + 1}"></td><td class="out" id="bt-j${i}">?</td><td class="out" id="bt-q${i}">?</td></tr>`).join('');
+  for (let i = 0; i < n; i++) { const k = keep[i]; $('bt-l' + i).value = k && !defs.includes(k[0]) ? k[0] : def[i]; if (k) { $('bt-p' + i).value = k[1]; $('bt-k' + i).value = k[2]; } }
+  btCalc();
+}
+function btCalc() {
+  const n = $('bt-body').rows.length, P = [], K = [], msg = [];
+  let filled = true, bad = false, big = false;
+  for (let i = 0; i < n; i++) {
+    const pe = $('bt-p' + i), ke = $('bt-k' + i);
+    const p = parseProb(pe.value), k = parseProb(ke.value);
+    const pb = p != null && (isNaN(p) || p < 0 || p > 1), kb = k != null && (isNaN(k) || k < 0);
+    pe.classList.toggle('bad', pb); ke.classList.toggle('bad', kb);
+    if (p == null || k == null) filled = false;
+    if (pb || kb) bad = true;
+    if (k > 1) big = true;
+    P.push(p); K.push(k);
+  }
+  if (bad) msg.push(['bad', 'Red boxes can’t be read as probabilities. Use 0.02, 2%, 3/8, “1 in 50” or 1 − 0.004. A prior must be between 0 and 1.']);
+  const sp = sum(P.map(x => x || 0));
+  $('bt-ps').textContent = P.some(x => x == null) ? '–' : dg(sp);
+  let okP = filled && !bad;
+  if (okP && Math.abs(sp - 1) > 0.001) { okP = false; msg.push(['bad', `The priors must add to 1: between them they cover every possibility exactly once. Yours add to ${dg(sp)}.${n === 2 ? ' With two hypotheses, P(not H) = 1 − P(H).' : ''}`]); }
+  if (big && !bad) msg.push(['info', 'A likelihood above 1 isn’t a probability, but the table only needs the likelihoods in the right ratio, so relative weights like 40 and 1 work.']);
+  if (!filled && !bad) msg.push(['info', 'Fill in a prior and a likelihood for every row.']);
+  const jo = $('bt-jop').value, to = $('bt-top').value, qo = $('bt-pop').value;
+  let J = null, T = null, Q = null;
+  if (jo === 'pxl') { msg.push(['ok', RIGHT.j]); if (okP) J = P.map((x, i) => x * K[i]); } else if (jo) msg.push(['bad', WHY.j[jo]]);
+  if (to === 'sumj') { msg.push(['ok', RIGHT.t]); if (J) T = sum(J); } else if (to) msg.push(['bad', WHY.t[to]]);
+  if (qo === 'jdt') { msg.push(['ok', RIGHT.q]); if (J && T > 0) Q = J.map(x => x / T); } else if (qo) msg.push(['bad', WHY.q[qo]]);
+  if (J && T === 0) msg.push(['bad', 'Every joint is 0, so the evidence would be impossible. Check the likelihoods.']);
+  const show = (v, op, good) => !op ? '?' : !good ? '✗' : v == null ? '–' : d4(v);
+  for (let i = 0; i < n; i++) { $('bt-j' + i).textContent = show(J ? J[i] : null, jo, jo === 'pxl'); $('bt-q' + i).textContent = show(Q ? Q[i] : null, qo, qo === 'jdt'); }
+  $('bt-T').textContent = show(T, to, to === 'sumj');
+  $('bt-qs').textContent = Q ? '1' : '';
+  $('bt-msg').innerHTML = msg.map(([c, h]) => `<p class="m ${c}">${c === 'ok' ? '✓ ' : c === 'bad' ? '✗ ' : ''}${h}</p>`).join('');
+  $('bt-sum').innerHTML = Q ? `<div class="btsum">${P.map((x, i) => `${esc($('bt-l' + i).value || 'Row ' + (i + 1))}: ${pcA(x)} → <b>${pcA(Q[i])}</b>`).join('<br>')}</div>` : '';
+  $('bt-next').hidden = !Q;
+  BT.Q = Q;
+}
+const perms = n => { const out = []; const go = (a, rest) => { if (!rest.length) { out.push(a); return; } rest.forEach((x, i) => go([...a, x], rest.filter((_, j) => j !== i))); }; go([], [...Array(n).keys()]); return out; };
+function btCheck() {
+  const p = S.p; if (!p) return;
+  const n = $('bt-body').rows.length, m = p.hyps.length, out = [];
+  const say = () => { $('bt-chk').innerHTML = out.map(([c, h]) => `<p class="m ${c}">${c === 'ok' ? '✓ ' : c === 'bad' ? '✗ ' : ''}${h}</p>`).join(''); };
+  if (n !== m) { out.push(['bad', `This case has ${m} hypotheses. Set the table to ${m} rows.`]); return say(); }
+  const P = [], K = [];
+  for (let i = 0; i < n; i++) { P.push(parseProb($('bt-p' + i).value)); K.push(parseProb($('bt-k' + i).value)); }
+  if (P.concat(K).some(x => x == null || isNaN(x))) { out.push(['info', 'Fill in every prior and likelihood first.']); return say(); }
+  if (S.phase === 'open' && !S.checked) { S.checked = true; save(); }
+  const starts = [p.hyps.map(h => h.prior)];
+  p.stages.forEach(L => starts.push(stepTable(starts[starts.length - 1], L).post));
+  const near = (a, b) => Math.abs(a - b) <= Math.max(0.0015, 0.01 * Math.abs(b));
+  const nrm = v => { const mx = Math.max(...v); return mx > 0 ? v.map(x => x / mx) : v; };
+  let best = null;
+  for (let k = 0; k < p.stages.length; k++) for (const pm of perms(n)) {
+    const pOK = P.map((x, i) => near(x, starts[k][pm[i]]));
+    let prod = p.stages[k].map(() => 1), lb = null;
+    for (let e = k; e < p.stages.length; e++) {
+      prod = prod.map((x, i) => x * p.stages[e][i]);
+      const ex = pm.map(j => prod[j]), a = nrm(K), b = nrm(ex), lOK = a.map((x, i) => near(x, b[i])), sc = lOK.filter(Boolean).length;
+      if (!lb || sc > lb.sc) lb = { sc, lOK, ex };
+    }
+    const score = pOK.filter(Boolean).length * 10 + lb.sc;
+    if (!best || score > best.score) best = { score, k, pm, pOK, ...lb };
+  }
+  const lbl = i => esc($('bt-l' + i).value || 'Row ' + (i + 1));
+  if (best.pOK.every(Boolean) && best.lOK.every(Boolean)) out.push(['ok', `Your setup matches this case${best.k ? ` (you’re on update ${best.k + 1})` : ''}. Now pick the rules.`]);
+  else if (!best.pOK.every(Boolean)) {
+    best.pOK.forEach((ok, i) => { if (!ok) out.push(['bad', p.likes.some(l => near(P[i], l)) ? `${lbl(i)}: that prior looks like a likelihood. The prior is how common the hypothesis is before any evidence.` : `${lbl(i)}: the prior doesn’t match. It’s how likely this hypothesis is before the evidence.`]); });
+    out.push(['info', 'Fix the priors first, then check the likelihoods.']);
+  } else best.lOK.forEach((ok, i) => { if (!ok) out.push(['bad', !p.rel && near(K[i], 1 - best.ex[i]) ? `${lbl(i)}: you have the chance the evidence does NOT appear. The likelihood is the chance of what was actually observed.` : `${lbl(i)}: the likelihood doesn’t match. Ask: if ${lbl(i)} were true, how likely is the evidence?`]); });
+  if (S.phase === 'open') out.push(['info', 'Checking costs 15% of this case’s points (once per case).']);
+  say();
+}
+
+// ---------- frequency tree tool
+function ftCalc() {
+  const N = +$('ft-N').value; $('ft-root').textContent = num(N);
+  const rate = id => { const e = $(id), v = parseProb(e.value), bad = v != null && (isNaN(v) || v < 0 || v > 1); e.classList.toggle('bad', bad); return v == null || bad ? null : v; };
+  const ph = rate('ft-ph'), pe = rate('ft-pe'), pn = rate('ft-pn');
+  const msgs = []; let frac = false;
+  const val = id => { const v = $(id).value.trim().replace(/,/g, ''); if (!v) return null; const x = parseProb(v); return x == null || isNaN(x) ? NaN : x; };
+  const chk = (id, exp, why) => {
+    const el = $(id), v = val(id); el.classList.remove('ok', 'near', 'bad');
+    if (v == null) return null;
+    if (exp == null || !isFinite(exp)) return v;
+    if (Math.abs(exp - Math.round(exp)) > 1e-6) frac = true;
+    const d = Math.abs(v - exp);
+    if (d < 1e-6 * Math.max(1, exp)) el.classList.add('ok');
+    else if (d <= 0.5 + 1e-9) el.classList.add('near');
+    else { el.classList.add('bad'); msgs.push(['bad', why]); }
+    return v;
+  };
+  const or = (a, b) => a == null || isNaN(a) ? b : a;
+  const h0 = ph != null ? N * ph : null;
+  const h = chk('ft-h', h0, 'H box: everyone × P(H).');
+  const hB = or(h, h0);
+  const nh = chk('ft-nh', hB != null ? N - hB : null, 'not-H box: everyone minus the H box.');
+  const nhB = or(nh, hB != null ? N - hB : null);
+  const he0 = hB != null && pe != null ? hB * pe : null;
+  const he = chk('ft-he', he0, 'H & E: the H box × P(E | H).');
+  chk('ft-hne', hB != null && or(he, he0) != null ? hB - or(he, he0) : null, 'H & not E: the H box minus H & E.');
+  const nhe0 = nhB != null && pn != null ? nhB * pn : null;
+  const nhe = chk('ft-nhe', nhe0, 'not H & E: the not-H box × P(E | not H).');
+  chk('ft-nhne', nhB != null && or(nhe, nhe0) != null ? nhB - or(nhe, nhe0) : null, 'not H & not E: the not-H box minus not H & E.');
+  const heB = or(he, he0), nheB = or(nhe, nhe0);
+  const e0 = heB != null && nheB != null ? heB + nheB : null;
+  const e = chk('ft-e', e0, 'Everyone showing E: H & E plus not H & E.');
+  const eB = or(e, e0);
+  const pEl = $('ft-post'); pEl.classList.remove('ok', 'near', 'bad');
+  const u = parseAns(pEl.value);
+  if (u != null && heB != null && eB > 0) {
+    const t = 100 * heB / eB;
+    if (!isFinite(u)) pEl.classList.add('bad');
+    else if (Math.abs(u - t) <= Math.max(0.05, 0.005 * t)) pEl.classList.add('ok');
+    else if (Math.abs(u - t) <= Math.max(0.5, 0.03 * t)) pEl.classList.add('near');
+    else { pEl.classList.add('bad'); msgs.push(['bad', 'P(H | E): of everyone showing E, what share is H? That’s H & E over everyone showing E.']); }
+  }
+  if (frac) msgs.push(['info', 'Some counts aren’t whole numbers at this population. Close enough is marked amber; pick 10,000 or 100,000 for exact counts.']);
+  if (!msgs.length && ph == null) msgs.push(['info', 'Start with the rates. Green means right, amber means rounded, red means check the rule shown.']);
+  $('ft-msg').innerHTML = msgs.map(([c, h]) => `<p class="m ${c}">${c === 'bad' ? '✗ ' : ''}${h}</p>`).join('');
+  FT.lab = { h: ph != null ? '× ' + pc(ph) : '× P(H)', nh: ph != null ? '× ' + pc(1 - ph) : '× (1 − P(H))', he: pe != null ? '× ' + pc(pe) : '× P(E|H)', hne: pe != null ? '× ' + pc(1 - pe) : '× (1 − P(E|H))', nhe: pn != null ? '× ' + pc(pn) : '× P(E|¬H)', nhne: pn != null ? '× ' + pc(1 - pn) : '× (1 − P(E|¬H))' };
+  ftDraw();
+}
+const FT = { lab: {} };
+function ftDraw() {
+  const box = $('tree'), svg = $('tree-svg'), R = box.getBoundingClientRect(); if (!R.width) return;
+  const c = id => { const r = $(id).closest('.node').getBoundingClientRect(); return { x: r.left - R.left + r.width / 2, t: r.top - R.top, b: r.bottom - R.top }; };
+  const L = FT.lab;
+  const E = [['ft-root', 'ft-h', L.h], ['ft-root', 'ft-nh', L.nh], ['ft-h', 'ft-he', L.he], ['ft-h', 'ft-hne', L.hne], ['ft-nh', 'ft-nhe', L.nhe], ['ft-nh', 'ft-nhne', L.nhne]];
+  svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
+  svg.innerHTML = E.map(([a, b, l]) => { const A = c(a), B = c(b), mx = (A.x + B.x) / 2, my = (A.b + B.t) / 2; return `<line x1="${A.x}" y1="${A.b}" x2="${B.x}" y2="${B.t}"/><text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="middle">${esc(l || '')}</text>`; }).join('');
+}
+
+// ---------- calculator
+const KEYS = ['7', '8', '9', '÷', '(', ')', '4', '5', '6', '×', '^', '%', '1', '2', '3', '−', '√(', '!', '0', '.', 'Ans', '+', 'C(', '⌫', 'AC', ',', '='];
+const fmtV = v => !isFinite(v) ? 'undefined' : String(+v.toPrecision(10));
+function calcPreview() {
+  const x = $('calc-x').value;
+  if (!x.trim()) { $('calc-out').textContent = fmtV(S.calc.ans); return; }
+  try { $('calc-out').textContent = '= ' + fmtV(calcEval(x, S.calc.ans)); } catch (e) { $('calc-out').textContent = '…'; }
+}
+function calcGo() {
+  const x = $('calc-x').value; if (!x.trim()) return;
+  let v; try { v = calcEval(x, S.calc.ans); } catch (e) { $('calc-out').textContent = 'Can’t read that: ' + e; return; }
+  S.calc.ans = v; S.calc.hist.unshift({ e: x, v }); S.calc.hist = S.calc.hist.slice(0, 20);
+  $('calc-x').value = fmtV(v); $('calc-out').textContent = fmtV(v);
+  renderCalcHist(); save();
+}
+function renderCalcHist() { $('calc-hist').innerHTML = S.calc.hist.map((h, i) => `<li><button type="button" data-i="${i}">${esc(h.e)} = <b>${fmtV(h.v)}</b></button></li>`).join(''); }
+function insertAt(el, txt) { const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? el.value.length; el.value = el.value.slice(0, a) + txt + el.value.slice(b); const c = a + txt.length; el.setSelectionRange?.(c, c); }
+
+// ---------- converter
+const oddsTxt = x => x <= 0 ? '0 : 1' : x >= 1 ? '1 : 0' : x < 0.5 ? `1 : ${+((1 - x) / x).toPrecision(4)}` : `${+(x / (1 - x)).toPrecision(4)} : 1`;
+function cvSet(from) {
+  const v = $(from).value.trim(); let x = null;
+  if (!v) { $('cv-out').textContent = ''; return; }
+  if (from === 'cv-p') x = parseProb(/%$/.test(v) ? v : v + '%');
+  if (from === 'cv-d') x = parseProb(v);
+  if (from === 'cv-n') { if (/in/i.test(v)) x = parseProb(v); else { const n = parseProb(v); x = n > 0 ? 1 / n : NaN; } }
+  if (from === 'cv-o') { const m = v.match(/^([\d.]+)\s*(?::|to)\s*([\d.]+)$/i); if (m) x = +m[1] / (+m[1] + +m[2]); else { const o = parseProb(v); x = o >= 0 ? o / (1 + o) : NaN; } }
+  if (x == null || !isFinite(x) || x < 0 || x > 1) { $('cv-out').textContent = 'Can’t read that as a probability between 0 and 1.'; return; }
+  const set = (id, s) => { if (id !== from) $(id).value = s; };
+  set('cv-p', (+(x * 100).toPrecision(6)) + '%'); set('cv-d', String(+x.toPrecision(6))); set('cv-n', x > 0 ? String(+(1 / x).toPrecision(5)) : '∞'); set('cv-o', oddsTxt(x));
+  const against = x > 0 && x < 1 ? ` (${+((1 - x) / x).toPrecision(4)} to 1 against)` : '';
+  $('cv-out').textContent = `${+(x * 100).toPrecision(6)}% · ${+x.toPrecision(6)} · 1 in ${x > 0 ? +(1 / x).toPrecision(5) : '∞'} · odds ${oddsTxt(x)}${against}`;
+}
+
+// ---------- tabs, save, boot
+function setTab(t, quiet) {
+  S.tab = t;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
+  ['table', 'tree', 'calc', 'conv', 'rules'].forEach(k => { $('p-' + k).hidden = k !== t; });
+  if (t === 'tree') requestAnimationFrame(ftDraw);
+  if (!quiet) save();
+}
+function collect() { const o = {}; document.querySelectorAll('#tools input[id], #tools select[id], #ans, #gut').forEach(e => { o[e.id] = e.value; }); return o; }
+function restore(o) {
+  if (!o) return;
+  if (o['bt-n']) { $('bt-n').value = o['bt-n']; btRows(+o['bt-n']); }
+  for (const [id, v] of Object.entries(o)) { const e = $(id); if (e && id !== 'bt-n') e.value = v; }
+}
+let saveT;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify({ S, inputs: collect() })); } catch (e) { } }, 250); }
+
+function initUI() {
+  $('focus').innerHTML = '<option value="any">Any type</option>' + Object.keys(TYPES).map(k => `<option value="${k}">${TYPES[k].name}${TYPES[k].min > 1 ? ` (${LV[TYPES[k].min]}+)` : ''}</option>`).join('');
+  fillSel('bt-jop', OPS.j); fillSel('bt-top', OPS.t); fillSel('bt-pop', OPS.q);
+  btRows(2);
+  $('keys').innerHTML = KEYS.map(k => `<button type="button" data-k="${k}" class="${k === '=' ? 'eq' : /[÷×−+^%()!,]|C\(|√|Ans|⌫|AC/.test(k) ? 'op' : ''}">${k}</button>`).join('');
+
+  $('lvl').onchange = e => { S.lvl = e.target.value; newCase(); };
+  $('focus').onchange = e => { S.focus = e.target.value; newCase(); };
+  $('af').onsubmit = e => { e.preventDefault(); check(); };
+  $('ans').oninput = () => { const u = parseAns($('ans').value); $('aread').textContent = u == null ? 'A percentage, to at least one decimal place. A fraction like 18/88 works too.' : isFinite(u) ? `Reading this as ${+u.toFixed(4)}%.` : 'Can’t read that yet.'; save(); };
+  $('gut').oninput = e => { if (S.phase !== 'open' || S.locked) return; S.gut = +e.target.value; $('gutv').textContent = S.gut + '%'; save(); };
+  $('hint').onclick = () => { if (S.phase !== 'open' || S.hints >= 3) return; S.hints++; S.locked = true; renderCase(); save(); };
+  $('reveal').onclick = () => { if (S.phase !== 'open') return; if (!S.revealArm) { S.revealArm = true; renderCase(); return; } S.revealArm = false; finish(false, null); };
+  $('next').onclick = newCase; $('skip').onclick = newCase;
+  $('vt-dots').onclick = () => { S.view = 'dots'; drawViz(true); save(); };
+  $('vt-area').onclick = () => { S.view = 'area'; drawViz(true); save(); };
+  document.querySelectorAll('.tabs button').forEach(b => { b.onclick = () => setTab(b.dataset.t); });
+  $('bt-n').onchange = e => { btRows(+e.target.value); save(); };
+  $('p-table').addEventListener('input', e => { if (e.target.id !== 'bt-n') { btCalc(); save(); } });
+  $('p-table').addEventListener('change', e => { if (e.target.id !== 'bt-n') { btCalc(); save(); } });
+  $('bt-check').onclick = btCheck;
+  $('bt-clear').onclick = () => { $('bt-n').value = '2'; for (let i = 0; i < 4; i++) { const l = $('bt-l' + i); if (l) { l.value = ''; $('bt-p' + i).value = ''; $('bt-k' + i).value = ''; } } ['bt-jop', 'bt-top', 'bt-pop'].forEach(id => $(id).value = ''); btRows(2); $('bt-chk').innerHTML = ''; save(); };
+  $('bt-next').onclick = () => { if (!BT.Q) return; const q = BT.Q; q.forEach((x, i) => { $('bt-p' + i).value = dg(x); $('bt-k' + i).value = ''; }); btCalc(); $('bt-chk').innerHTML = '<p class="m info">Posteriors moved into the prior column. Enter the likelihoods for the next piece of evidence.</p>'; save(); };
+  $('p-tree').addEventListener('input', () => { ftCalc(); save(); });
+  $('ft-N').onchange = () => { ftCalc(); save(); };
+  $('calc-x').oninput = calcPreview;
+  $('calc-x').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); calcGo(); } };
+  $('keys').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, el = $('calc-x');
+    if (k === '=') return calcGo();
+    if (k === 'AC') el.value = '';
+    else if (k === '⌫') { const a = el.selectionStart ?? el.value.length; if (a > 0) { el.value = el.value.slice(0, a - 1) + el.value.slice(a); el.setSelectionRange?.(a - 1, a - 1); } }
+    else insertAt(el, k);
+    calcPreview();
+  };
+  $('calc-hist').onclick = e => { const b = e.target.closest('button'); if (!b) return; insertAt($('calc-x'), fmtV(S.calc.hist[+b.dataset.i].v)); calcPreview(); $('calc-x').focus(); };
+  ['cv-p', 'cv-d', 'cv-n', 'cv-o'].forEach(id => { $(id).oninput = () => { cvSet(id); save(); }; });
+  $('reset').onclick = e => {
+    const b = e.target;
+    if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Click again to erase all progress'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'Reset progress'; }, 4000); return; }
+    b.dataset.arm = ''; b.textContent = 'Reset progress';
+    Object.assign(S, { score: 0, streak: 0, best: 0, solved: 0, first: 0, cases: 0, gutN: 0, gutErr: 0, byType: {}, hist: [], caseNo: 0 });
+    newCase();
+  };
+  const vizRO = new ResizeObserver(() => drawViz(false)); vizRO.observe($('vizbox'));
+  const treeRO = new ResizeObserver(() => ftDraw()); treeRO.observe($('tree'));
+}
+
+function start(data) {
+  let d = data && data.S ? data : null;
+  if (!d) { try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; } }
+  if (d && d.S) Object.assign(S, d.S, { revealArm: false });
+  if (!S.calc || !Array.isArray(S.calc.hist)) S.calc = { ans: 0, hist: [] };
+  initUI();
+  restore(d && d.inputs);
+  if (!S.p || !S.p.stages) newCase();
+  else renderAll();
+  btCalc(); ftCalc(); cvSet('cv-p'); calcPreview(); renderCalcHist();
+}
+window.claude?.hot?.snapshot?.(() => ({ S, inputs: collect() }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
