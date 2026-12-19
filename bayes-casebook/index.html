@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bayes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1d28">
 <title>Bayes casebook</title>
 <meta name="claude:search" content="An endless practice game for Bayes' theorem. Every case is a freshly generated word problem (medical tests, spam filters, witnesses, factories, bags of marbles, loaded coins, odds and likelihood ratios) with new numbers each time. You answer as a percentage, take hints and check a full worked solution, using built-in tools: a step-by-step Bayes table, a frequency tree, a calculator and an odds converter. Graph-paper casebook look with a dot-grid picture of 1,000 cases.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,7 +34,7 @@ small,.small{font-size:13px}
 .mute{color:var(--mute)}
 
 /* header */
-.top{background:var(--band);color:#f1f2f6;padding:20px max(16px,4vw) 18px}
+.top{background:var(--band);color:#f1f2f6;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,4vw,env(safe-area-inset-right,0px)) 18px max(16px,4vw,env(safe-area-inset-left,0px))}
 .top .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
 .top h1{font-size:clamp(32px,4.5vw,50px);letter-spacing:-.01em}
 .top p{margin:6px 0 0;color:#b9bdcb;max-width:58ch}
@@ -199,7 +206,7 @@ table.bt{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 #hist li.rev::before{background:var(--h0)}
 #hist span{color:#aeb3c3;grid-column:2}
 .stats .btn{background:#262a38;border-color:#3a3f52;color:#eceef5;margin-top:24px}
-footer{padding:14px max(16px,4vw);font-size:13px;color:var(--mute);background:var(--bg)}
+footer{padding:14px max(16px,4vw) calc(14px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mute);background:var(--bg)}
 footer p{max-width:1240px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1285,6 +1292,7 @@ function start(data) {
   btCalc(); ftCalc(); cvSet('cv-p'); calcPreview(); renderCalcHist();
 }
 window.claude?.hot?.snapshot?.(() => ({ S, inputs: collect() }));
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/claude\.ai|claudeusercontent/.test(location.host)) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
